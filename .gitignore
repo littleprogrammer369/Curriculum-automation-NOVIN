@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+env/
+
+# Alembic migration files
+# (keep your revision scripts tracked; ignore compiled/jinja2 templates only)
+alembic/versions/*.py.jinja2
+alembic/versions/*.py.md5
+
+# Environment
+# Environment — ignore real credentials, allow safe templates
+.env
+.env.local
+.env.production
+.env.development
+!.env.example
+
+# IDE
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# OS
+Thumbs.db
+
+# Logs
+*.log
+
+# Test
+.coverage
+htmlcov/
+.pytest_cache/
+
