@@ -86,17 +86,17 @@ psql -U barnamehsaz -h localhost -p 5434 -d barnamehsaz_novin_test
 - آخرین migration: `0015_add_soft_delete_to_resources.py`
 - **دستور اجرا:** `APP_ENV=test DB_PORT=5434 alembic upgrade head`
 
-### ۴.۳ CORS در production (حل شد — دامنه‌گذاری باقی است)
+### ۴.۳ CORS در production (حل شد)
 - **وضعیت:** کد اصلاح شد — `allow_origins=["*"]` دی‌فالت دیگر وجود ندارد
+- **مهم (نتیجهٔ بررسی front-end):** کل front-end همین مخزن **هم‌مبدأ (same-origin)** است: درخواست‌ها relative (`/api/v1`)، auth با Bearer token و `credentials: "same-origin"`، و هیچ مصرف‌کنندهٔ cookie-auth یا cross-origin واقعی وجود ندارد (بررسی `src/lib/api.ts`، `src/lib/client.ts`، `vite.config.ts`).
 - **راه‌حل:**
   - `backend/app/core/cors.py`: تابع خالص `build_cors_kwargs()` + `parse_cors_origins()`
-  - `backend/app/core/config.py`: فیلد جدید `CORS_ALLOW_ORIGINS` (خروجی `Settings`)
-  - `backend/app/main.py`: middleware روی `build_cors_kwargs(settings)` ساخته می‌شود
-  - اگر allowlist صریح تنظیم شود، origin ارسالی (echo) بازگشت می‌دهد — سازگار با `allow_credentials=True`
-  - اگر خالی باشد و `app_env=development|test` باشد، origin از regex `.*` echo می‌شود (توسعهٔ محلی)
-  - **fail-closed production:** اگر `APP_ENV=production` یا `prod` و `CORS_ALLOW_ORIGINS` خالی باشد، `_production_safety_check` خطای fatal می‌دهد و استارت رد نمی‌شود
-- **تست‌ها:** `backend/tests/test_cors.py` — ۱۴ تست (parse + kwargs + guard + live middleware بدون DB)
-- **اقدام باقی‌مانده (deploy-time):** قبل از اجرا در production، `CORS_ALLOW_ORIGINS` در `.env` را به دامنه‌های واقعی frontend + API تنظیم کنید؛ نمونه در `backend/.env.example`
+  - `CORS_ALLOW_ORIGINS` خالی (دی‌فالت) → `allow_origins=[]`: هیچ cross-origin مجاز نیست (`Access-Control-Allow-Origin` صادر نمی‌شود). چون CORS روی درخواست‌های هم‌مبدأ اصلاً اعمال نمی‌شود، اپ production بدون allowlist **normal بالا می‌آید** و فقط cross-origin بسته است
+  - `CORS_ALLOW_ORIGINS` پر → **فقط** originهای صریحِ تنظیم‌شده مجازند؛ wildcard و regex باز وجود ندارد
+  - `allow_credentials` همیشه `False` است (auth بearer-token؛ وابستگی به cookie ندارد)
+  - `_production_safety_check` دیگر CORS خالی را رد نمی‌کند (فقط placeholder `SECRET_KEY`/`DB_PASSWORD` و `APP_DEBUG=true` را)
+- **تست‌ها:** `backend/tests/test_cors.py` — ۱۴ تست مستقل از DB (ASGI app کوچک با همان kwargs؛ بدون import `app.main` و بدون startup)
+- **اقدام deploy-time:** deploy هم‌مبدأ (Vite dev-proxy یا reverse-proxy روی یک origin) به دامنهٔ CORS **نیاز ندارد**. فقط اگر مصرف‌کنندهٔ cross-origin واقعی اضافه شد، originهای صریح آن در `CORS_ALLOW_ORIGINS` قرار بگیرد.
 
 ---
 
@@ -108,7 +108,7 @@ psql -U barnamehsaz -h localhost -p 5434 -d barnamehsaz_novin_test
 | اعمال migrations | نیاز به DB access |
 | smoke test روی سرور | نیاز به deploy |
 | UI interaction test | نیاز به running server |
-| تنظیم دامنه‌های واقعی در `.env` (CORS_ALLOW_ORIGINS) | مورد deploy-time — کد، guard و تست‌ها آماده است |
+| تنظیم `CORS_ALLOW_ORIGINS` برای مصرف‌کنندهٔ cross-origin | فقط اگر cross-origin consumer اضافه شود؛ deploy هم‌مبدأ به دامنهٔ CORS نیاز ندارد |
 
 ---
 

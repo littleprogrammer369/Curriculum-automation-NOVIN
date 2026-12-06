@@ -22,10 +22,12 @@ class Settings(BaseSettings):
     password_hash: str = "argon2id"
 
     # CORS
-    # Comma-separated origin allowlist, e.g.
-    # https://app.example.com,https://api.example.com
-    # Empty in development/test: permissive origin echo.
-    # Required in production — startup fails closed without it.
+    # Comma-separated origin allowlist for ACTUAL cross-origin consumers
+    # (e.g. a frontend deployed on a different origin than the API).
+    # Leave EMPTY for same-origin deployments (Vite dev proxy, reverse
+    # proxy on one origin): CORS does not apply to same-origin calls, and
+    # an empty allowlist simply blocks every cross-origin request.
+    # Only set this when you know which cross-origin origins must reach the API.
     cors_allow_origins: str = ""
 
     # OTP
@@ -59,9 +61,12 @@ def _production_safety_check(s: "Settings") -> None:
     - ``secret_key`` must NOT be the placeholder default
     - ``db_password`` must NOT be the placeholder default
     - ``app_debug`` must be ``False``
-    - ``cors_allow_origins`` must be a non-empty explicit origin allowlist
 
-    Raises ``RuntimeError`` (fatal, prevents startup) on any violation.
+    NOTE: an empty ``CORS_ALLOW_ORIGINS`` is *not* a violation — the frontend
+    in this repo is same-origin (relative ``/api/v1`` + Bearer tokens, no
+    cookies), so production may run with no CORS allowlist; that only
+    closes cross-origin access. Raises ``RuntimeError`` (fatal, prevents
+    startup) on any violation.
     """
     if s.app_env not in ("production", "prod"):
         return
@@ -72,12 +77,6 @@ def _production_safety_check(s: "Settings") -> None:
         problems.append("DB_PASSWORD is still the placeholder — set a real password")
     if s.app_debug:
         problems.append("APP_DEBUG must be false in production")
-    if not [o for o in s.cors_allow_origins.split(",") if o.strip()]:
-        problems.append(
-            "CORS_ALLOW_ORIGINS is empty — production must set an explicit "
-            "origin allowlist (comma-separated frontend+API domains); "
-            "a wildcard origin with credentials is not allowed"
-        )
     if problems:
         raise RuntimeError(
             "FATAL: production configuration is insecure:\n"

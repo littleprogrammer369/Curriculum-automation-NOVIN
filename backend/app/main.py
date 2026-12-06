@@ -20,11 +20,13 @@ app = FastAPI(
 )
 
 # CORS — see app/core/cors.py:
-# - explicit origin allowlist when CORS_ALLOW_ORIGINS is set (required in
-#   production; startup fails closed without it, see _production_safety_check)
-# - permissive origin echo otherwise (development/test convenience)
-# '*' is never combined with allow_credentials (browser rejects wildcard
-# Access-Control-Allow-Origin on credentialed requests).
+# - CORS_ALLOW_ORIGINS is empty by default → no cross-origin origin is
+#   allowed (Access-Control-Allow-Origin never set); same-origin requests
+#   (the frontend in this repo) are unaffected, since CORS does not apply
+#   to same-origin calls. Production may run with an empty allowlist.
+# - Set it only when a real cross-origin consumer must reach the API;
+#   then exactly those origins are allowed (no wildcard, no broad regex).
+# - allow_credentials is always False: auth is Bearer-token based.
 app.add_middleware(CORSMiddleware, **build_cors_kwargs(settings))
 
 # Wire in Phase 2 router

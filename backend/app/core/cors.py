@@ -1,21 +1,20 @@
-"""CORS configuration helpers (Q: open item "CORS in production").
+"""CORS configuration helpers.
 
-``CORS_ALLOW_ORIGINS`` (comma-separated) selects the origin allowlist:
+``CORS_ALLOW_ORIGINS`` (comma-separated) is the **only** CORS knob. The
+frontend in this repo is same-origin by design: relative ``/api/v1`` calls
+plus Bearer-token auth (``credentials: "same-origin"`` in the browser
+client, no cookie-based auth anywhere). Therefore:
 
-- **Non-empty** — explicit allowlist; the middleware echoes the matching
-  origin in ``Access-Control-Allow-Origin`` (required when
-  ``allow_credentials=True``).
-- **Empty** — development/test convenience: any origin is echoed via
-  regex, so local dev-server and direct-API origins work with
-  credentials. Production without an allowlist is rejected at startup
-  by ``_production_safety_check`` in ``app.core.config`` (fail-closed).
+- **Empty allowlist** — the default and the correct configuration for
+  same-origin deployments (Vite dev proxy, reverse proxy on one origin).
+  No cross-origin request can obtain an ``Access-Control-Allow-Origin``
+  header, so cross-origin access is closed. The app starts normally.
+- **Non-empty allowlist** — only needed when an *actual* cross-origin
+  consumer is deployed elsewhere. Only the explicitly listed origins are
+  allowed; no wildcard, no broad regex fallback.
 
-``'*'`` is never combined with ``allow_credentials=True``: per the CORS
-spec the browser rejects a wildcard ``Access-Control-Allow-Origin`` on
-credentialed requests, so permissive mode uses an origin echo instead.
-
-Kept as small pure functions so they can be unit-tested in isolation
-without touching process environment variables.
+``allow_credentials`` is always ``False``: authentication is Bearer-token
+based, so credentialed CORS (cookies) is unnecessary.
 """
 from app.core.config import Settings
 
@@ -40,22 +39,18 @@ def build_cors_kwargs(settings: Settings) -> dict:
     """Build ``CORSMiddleware`` kwargs for the settings.
 
     Returns kwargs for ``app.add_middleware(CORSMiddleware, **kwargs)``.
-    Never returns ``allow_origins=["*"]`` while credentials are enabled.
+
+    - Non-empty ``CORS_ALLOW_ORIGINS`` → exactly those origins; any other
+      origin receives no CORS approval (browser blocks the response).
+    - Empty → ``allow_origins=[]``: no origin is allowed cross-origin.
+      Same-origin requests are unaffected (CORS does not apply to
+      same-origin calls).
+    - ``allow_credentials`` is always ``False`` (Bearer-token auth, no
+      cookies).
     """
-    origins = parse_cors_origins(settings.cors_allow_origins)
-    if origins:
-        # Explicit allowlist — origin is echoed, compatible with credentials.
-        return {
-            "allow_origins": origins,
-            "allow_credentials": True,
-            "allow_methods": ["*"],
-            "allow_headers": ["*"],
-        }
-    # No allowlist configured: permissive origin echo (dev/test only —
-    # production is fail-closed by the config safety check).
     return {
-        "allow_origin_regex": ".*",
-        "allow_credentials": True,
+        "allow_origins": parse_cors_origins(settings.cors_allow_origins),
+        "allow_credentials": False,
         "allow_methods": ["*"],
         "allow_headers": ["*"],
     }

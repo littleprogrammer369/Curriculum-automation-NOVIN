@@ -64,22 +64,23 @@ npm run dev
 
 ## وضعیت تست‌ها
 
-### بدون DB (۲۳ تست)
+### بدون DB (۳۷ تست)
 
 | فایل | تست‌ها | وضعیت |
 |------|--------|-------|
 | `test_password_utils.py` | ۶ | ✅ اجرا شده |
 | `test_seed_guard.py` | ۳ | ✅ اجرا شده |
 | `test_regressions.py` | ۱۴ | ✅ اجرا شده |
-| **مجموع** | **۲۳** | **✅ 23/23** |
+| `test_cors.py` | ۱۴ | ✅ اجرا شده |
+| **مجموع** | **۳۷** | **✅ 37/37** |
 
 > اجرای بدون DB (bypass conftest):
 > ```bash
 > cd backend
-> python3 -m pytest tests/test_password_utils.py tests/test_seed_guard.py tests/test_regressions.py -v --noconftest
+> python3 -m pytest tests/test_password_utils.py tests/test_seed_guard.py tests/test_regressions.py tests/test_cors.py -v --noconftest
 > ```
 
-> **توضیح اختلاف ۱۷/۱۷ با ۲۳/۲۳:** گزارش‌های قبلی `test_regressions.py` را ۸ تست می‌دادند، در حالی که فایل فعلی ۱۴ تست دارد (۶ تست `TestProductionSafetyCheck` در اواخر توسعه اضافه شده‌اند). مجموع واقعی: ۶+۳+۱۴ = **۲۳**.
+> **توضیح اختلاف ۱۷/۱۷ با ۳۷/۳۷:** گزارش‌های قبلی `test_regressions.py` را ۸ تست می‌دادند، در حالی که فایل فعلی ۱۴ تست دارد (۶ تست `TestProductionSafetyCheck` در اواخر توسعه اضافه شده‌اند). به‌علاوه `test_cors.py` (۱۴ تست، ASGI app کوچک و مستقل از DB، بدون import `app.main`) به مجموعهٔ بدون-DB اضافه شده است. مجموع واقعی: ۶+۳+۱۴+۱۴ = **۳۷**.
 
 ### با DB (نیاز به PostgreSQL)
 

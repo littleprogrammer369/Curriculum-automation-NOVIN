@@ -86,7 +86,7 @@
 - export stateless است — هر بار workbook/pdf جدید می‌سازد
 - auth: JWT access + refresh token با rotation
 - DB: PostgreSQL با Alembic migration
-- CORS: allow_origins=["*"] (در production باید restrict شود)
+- CORS: `CORS_ALLOW_ORIGINS` (allowlist صریح؛ default خالی = no cross-origin approval؛ `allow_credentials=False`)
 
 ---
 
