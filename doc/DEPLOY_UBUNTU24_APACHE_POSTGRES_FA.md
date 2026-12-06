@@ -10,7 +10,7 @@
 |--------|------------|
 | Ubuntu Server | 24.04 LTS |
 | Python | 3.12+ |
-| Node.js | 18+ |
+| Node.js | 24+ |
 | PostgreSQL | 16+ |
 | Apache | 2.4+ |
 
