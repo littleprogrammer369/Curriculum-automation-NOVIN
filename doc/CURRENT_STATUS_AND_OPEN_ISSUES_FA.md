@@ -16,7 +16,7 @@
 | مستندات فارسی (۹ سند) | ✅ موجود |
 | Docker Compose + .env.example | ✅ موجود |
 | بستهٔ تحویل ZIP + SHA-256 | ✅ `delivery/barnamehsaz_novin_handoff.zip` |
-| Git repo (`.repo-staging`) | ✅ branch `main`، hash `f7d8330`، tree clean |
+| Git repo (`.repo-staging`) | ✅ branch `main`، tree clean — revision جاری: [صفحهٔ مخزن](https://github.com/littleprogrammer369/Curriculum-automation-NOVIN) |
 | Node.js pin (`.nvmrc` + `engines`) | ✅ `.nvmrc`: 24، `engines`: `22 \|\| 24` |
 
 ---
@@ -127,7 +127,7 @@ psql -U barnamehsaz -h localhost -p 5434 -d barnamehsaz_novin_test
 | SHA-256 | `9635b7c3f12ed3ec296be7ff2b6b471e02121fc918a557fda18a6804b8c9d214` |
 | تعداد فایل | ۱۶۵ entry |
 | حجم فشرده | ~۴۲۵ KB |
-| Git repo | `.repo-staging/` — branch `main`، hash `f7d8330`، tree clean |
+| Git repo | `.repo-staging/` — branch `main`، tree clean — revision جاری: [صفحهٔ مخزن](https://github.com/littleprogrammer369/Curriculum-automation-NOVIN) |
 
 ---
 
