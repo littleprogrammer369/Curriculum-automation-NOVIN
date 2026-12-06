@@ -11,7 +11,7 @@ describe("StatusBadge", () => {
 
   it("renders a fallback for unknown statuses", () => {
     const { unmount } = render(<StatusBadge status="weird" />);
-    expect(screen.getByText("weird")).toBeInTheDocument();
+    expect(screen.getByText("نامشخص")).toBeInTheDocument();
     unmount();
   });
 
