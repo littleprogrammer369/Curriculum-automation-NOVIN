@@ -60,7 +60,8 @@
 | Alembic env.py dotenv | ✅ تأیید شده |
 | بدون DB: test_password_utils (6/6) | ✅ |
 | بدون DB: test_seed_guard (3/3) | ✅ |
-| بدون DB: test_regressions (8/8) | ✅ |
+| بدون DB: test_regressions (14/14) | ✅ |
+| **مجموع بدون DB** | **✅ 23/23** |
 | با DB: ۱۰ فایل تست (auth, phase2-4, RBAC, export) | ❌ اجرا نشده — DB access blocked |
 | Migrations اجرا روی DB واقعی | ❌ نیاز به DB admin |
 | smoke test روی سرور | ❌ نیاز به deploy |

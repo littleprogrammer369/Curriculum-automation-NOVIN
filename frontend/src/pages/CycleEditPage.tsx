@@ -103,7 +103,7 @@ export function CycleEditPage() {
   return (
     <AppShell title={`ویرایش چرخه: ${name}`}>
       <div className="mt-2">
-        {error && <Alert kind="bad">{error}</Alert>}
+        {error && <Alert kind="error">{error}</Alert>}
         {success && <Alert kind="ok">چرخه با موفقیت بروزرسانی شد.</Alert>}
 
         <Card title="جزئیات چرخه">
@@ -154,7 +154,7 @@ export function CycleEditPage() {
           </div>
         </Card>
 
-        <Card title="مدیریت پیشرفته" style={{ marginTop: 20 }}>
+        <Card title="مدیریت پیشرفته">
           <p className="small muted">بایگانی این چرخه را انجام دهید تا دیگر برای انتخاب در دستگاه‌ها در دسترس نباشد.</p>
           <div className="mt-2">
             <button

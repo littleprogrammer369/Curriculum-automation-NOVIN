@@ -84,7 +84,7 @@ barnamehsaz_novin_handoff/
 - Ubuntu Server 24.04 یا جدیدتر
 - PostgreSQL 16+
 - Python 3.12+
-- Node.js 24+
+- Node.js 22+ (تست‌شده روی Node v22.22.1)
 - Apache 2.4+ (برای reverse proxy)
 
 ### گام اول: راه‌اندازی DB تست

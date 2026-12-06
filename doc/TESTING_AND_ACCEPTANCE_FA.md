@@ -102,9 +102,9 @@ npm run build
 | Session utilities | `test_session_utils.py` | نوشته شده — ❌ اجرا نشده (DB) |
 | Seed guard | `test_seed_guard.py` | ✅ **اجرا شده** (3/3) |
 | Password hashing | `test_password_utils.py` | ✅ **اجرا شده** (6/6) |
-| Regressions (volume, prefix, imports) | `test_regressions.py` | ✅ **اجرا شده** (8/8) |
+| Regressions (volume, prefix, imports, prod-safety) | `test_regressions.py` | ✅ **اجرا شده** (14/14) |
 
-**مجموع اجرا شده:** 17/17 بدون DB
+**مجموع اجرا شده:** 23/23 بدون DB
 **مجموع نیازمند DB:** ۱۰ فایل تست (اجرا نشده)
 
 > `test_phase4_api.py.new` نسخهٔ قدیمی است. تست `infeasible_missing_room` آن به فایل اصلی منتقل شد. فایل `.new` فعلاً آرشیو شده و نباید به‌عنوان تست فعال در نظر گرفته شود.

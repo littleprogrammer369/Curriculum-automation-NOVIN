@@ -10,7 +10,7 @@
 |--------|------------|
 | Ubuntu Server | 24.04 LTS |
 | Python | 3.12+ |
-| Node.js | 24+ |
+| Node.js | 22+ |
 | PostgreSQL | 16+ |
 | Apache | 2.4+ |
 
@@ -248,7 +248,7 @@ curl -s http://localhost/barnamehsaz/api/v1/phase2/planning-cycles \
 
 | دسته | وضعیت |
 |---|---|
-| بدون DB (password, seed-guard, regressions) | ✅ اجرا شده (17/17) |
+| بدون DB (password, seed-guard, regressions) | ✅ اجرا شده (23/23) |
 | تست‌های DB (auth, phase2-4, RBAC, export, access-control) | ❌ **اجرا نشده** — نیاز به PostgreSQL port 5434 |
 | Migrations 0001-0015 | ❌ **اجرا نشده** — نیاز به DB |
 | E2E / UI | ❌ **اجرا نشده** — نیاز به سرور فعال |

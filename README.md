@@ -2,12 +2,20 @@
 
 سامانهٔ برنامه‌ریزی هماهنگ، از منابع و فعالیت‌ها تا انتشار نسخه‌های قابل‌پیگیری.
 
-## سریع شروع
+## پیش‌نیازها
+
+| نرم‌افزار | نسخه |
+|-----------|------|
+| Python | 3.12+ |
+| Node.js | 22+ |
+| PostgreSQL | 16+ (تست روی port 5434) |
+
+## شروع با Git (روش اصلی)
 
 ```bash
-# 1. استخراج بسته (ZIP)
-mkdir -p /opt/barnamehsaz-novin && cd /opt/barnamehsaz-novin
-unzip ~/downloads/barnamehsaz_novin_delivery.zip
+# 1. clone مخزن
+git clone git@github.com:littleprogrammer369/Curriculum-automation-NOVIN.git
+cd Curriculum-automation-NOVIN
 
 # 2. محیط توسعه (Docker)
 docker compose up -d
@@ -17,16 +25,19 @@ cd backend
 alembic upgrade head
 
 # 4. بک‌اند (venv)
-cd /opt/barnamehsaz-novin
+cd ..
 python3.12 -m venv venv && source venv/bin/activate
 pip install -r backend/requirements.lock.txt
 cd backend && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 
 # 5. فرانت‌اند
 cd ../frontend
+nvm use        # یا: nvm install && nvm use (بر اساس .nvmrc)
 npm ci
 npm run dev
 ```
+
+> **روش جایگزین (ZIP):** بستهٔ `delivery/barnamehsaz_novin_handoff.zip` برای توزیع بدون Git در دسترس است، ولی روش رسمی clone مخزن است.
 
 - API Base: http://localhost:8000/api/v1
 - Frontend dev: http://localhost:5173/barnamehsaz/
@@ -45,17 +56,36 @@ npm run dev
 │   │   └── services/ # solver, preflight, export
 │   ├── alembic/      # 15 migration (0001-0015)
 │   ├── scripts/      # seed و ابزارهای کمکی
-│   └── tests/        # 13 فایل تست
+│   └── tests/        # ۱۵ فایل تست (۱۳ فعال + ۱ آرشیو + conftest)
 ├── frontend/         # React + TypeScript + Vite (base: /barnamehsaz/)
+├── doc/              # مستندات فارسی
 └── docker-compose.yml
 ```
 
 ## وضعیت تست‌ها
 
+### بدون DB (۲۳ تست)
+
+| فایل | تست‌ها | وضعیت |
+|------|--------|-------|
+| `test_password_utils.py` | ۶ | ✅ اجرا شده |
+| `test_seed_guard.py` | ۳ | ✅ اجرا شده |
+| `test_regressions.py` | ۱۴ | ✅ اجرا شده |
+| **مجموع** | **۲۳** | **✅ 23/23** |
+
+> اجرای بدون DB (bypass conftest):
+> ```bash
+> cd backend
+> python3 -m pytest tests/test_password_utils.py tests/test_seed_guard.py tests/test_regressions.py -v --noconftest
+> ```
+
+> **توضیح اختلاف ۱۷/۱۷ با ۲۳/۲۳:** گزارش‌های قبلی `test_regressions.py` را ۸ تست می‌دادند، در حالی که فایل فعلی ۱۴ تست دارد (۶ تست `TestProductionSafetyCheck` در اواخر توسعه اضافه شده‌اند). مجموع واقعی: ۶+۳+۱۴ = **۲۳**.
+
+### با DB (نیاز به PostgreSQL)
+
 | دسته | وضعیت |
 |---|---|
-| بدون DB (password, seed-guard, regressions) | ✅ 17/17 |
-| تست‌های DB (auth, phase2-4, RBAC, export) | ❌ اجرا نشده — نیاز به PostgreSQL |
-| Migrations | ❌ اجرا نشده |
+| تست‌های DB (auth, phase2-4, RBAC, export, access) | ❌ اجرا نشده — نیاز به PostgreSQL روی port 5434 |
+| Migrations (alembic upgrade) | ❌ اجرا نشده — نیاز به DB access |
 
 **قانون اول:** هیچ migration روی DB واقعی، هیچ deployment، restart، Apache، UFW، volumeهای موجود یا networkهای موجود انجام نمی‌شود. دیتابیس جدید، volume و credentialهای استقلال‌آمیز است.

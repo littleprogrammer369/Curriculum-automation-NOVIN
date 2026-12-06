@@ -33,7 +33,6 @@ export function OfferingResourceSelection() {
     return <AppShell title="انتخاب منابع"><ErrorState message={offeringQ.error ?? "دستگاه یافت نشد"} onRetry={offeringQ.reload} /></AppShell>;
   }
 
-  const offering = offeringQ.data;
 
   const handleSave = async () => {
     setLoading(true);
@@ -66,7 +65,7 @@ export function OfferingResourceSelection() {
     <AppShell title={`انتخاب منابع: دستگاه #${offId}`}>
       <div className="mt-2">
         <Card title="انتخاب کلاس و استاد">
-          {error && <Alert kind="bad">{error}</Alert>}
+          {error && <Alert kind="error">{error}</Alert>}
           
           <div className="form-group">
             <label>کلاس</label>
