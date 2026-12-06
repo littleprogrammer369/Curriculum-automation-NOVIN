@@ -16,7 +16,7 @@ a5b8fcbd54b6392500e07d0f1c69329acf78e6ffdb6af4915eafd9aaf6b8f656  ./backend/alem
 c2ab793b31214a99251d8f8e78fe5d667478dfcffb6f2a64bdd2061bf0b4979d  ./backend/alembic/versions/0014_add_unit_id_to_memberships.py
 aa4fbc95b5f5ef987cf60cfb3e24ca05032e4476d578636b641cf0c225b8523b  ./backend/alembic/versions/0015_add_soft_delete_to_resources.py
 d05064bcf114b661605da5c6abcf028363425702f97f019a99a84126c660603e  ./backend/app/core/config.py
-b6d83e29debd57f5a150300998b91dc7d8c742b55e7fb6d6e9ab8c0d0da769a8  ./backend/app/core/cors.py
+bd7f8f600e6e2467fa6f64c17ed24b760297f13c5969000d6ba3375f3c3cbfa5  ./backend/app/core/cors.py
 cdf46bdc8e958c94d9a7c9dd4c355c6feb44e4fbe5eb72ce848b20b3222175c7  ./backend/app/core/jwt_utils.py
 6e1bfb8b2a294b3f755d194560f980c4271a68125088994caf2a1bad5c6f35a3  ./backend/app/core/password_utils.py
 7631814be2ae1a3dc94a554445f994cbc8c861e39ecd5e8ef32ba7de6e8f0ddb  ./backend/app/core/rbac.py
@@ -49,7 +49,7 @@ c847b5ef749fc120dc87738d995fab6db9d2aa9a63fb0afb30a694c7ab6dbcf3  ./backend/pypr
 08f2dc5426f544d265312720670ea96ee0c224a67a66f101271b43e33354ca24  ./backend/tests/conftest.py
 8335a25f80f513e201b56ca8280e40855c2ba9add5721f818f378a69d58b19a4  ./backend/tests/test_access_control.py
 c53b9e6ce98b5574fdd040355d925cde51a530a10ac76729172231f877f59fe3  ./backend/tests/test_auth_api.py
-c3ef19b99c343bc0976b890c915904ca270278ca7ce045eee5ce13c31f6ff08b  ./backend/tests/test_cors.py
+4d9cb70e1b9614d8603536bd01d7121133e2d52c204902eaa5c8a70f407741d7  ./backend/tests/test_cors.py
 cac798e14d858b8e5cfe3e6f9ef5c94da571a399a787f50d1920e693e5a463f8  ./backend/tests/test_export.py
 b76b84f90f8bb7f5fcae77286df04d55d738d9dda01fe7d2cb4f9e04f99148cd  ./backend/tests/test_password_utils.py
 575e29ca1348b4ce45d50cd5c06aeb3832fe3a361cb5f6edced81d73b33f23f7  ./backend/tests/test_phase2_access_control.py

@@ -147,3 +147,64 @@ class TestLiveMiddleware:
         )
         assert r.status_code == 400
         assert "access-control-allow-origin" not in r.headers
+
+
+class TestOriginValidation:
+    """Strict origin validation in parse_cors_origins (no DB, no app.main).
+
+    Invalid entries raise ValueError; the error message must never echo
+    the offending value (config values may carry secrets).
+    """
+
+    def test_star_wildcard_rejected(self):
+        with pytest.raises(ValueError, match="wildcard"):
+            parse_cors_origins("*")
+        with pytest.raises(ValueError, match="wildcard"):
+            parse_cors_origins("https://a.com,*")
+
+    def test_wildcard_subdomain_rejected(self):
+        with pytest.raises(ValueError, match="wildcard"):
+            parse_cors_origins("https://*.example.com")
+
+    def test_urls_with_path_query_fragment_rejected(self):
+        for raw in (
+            "https://a.com/dashboard",
+            "https://a.com/",
+            "https://a.com/x?q=1",
+            "https://a.com#frag",
+        ):
+            with pytest.raises(ValueError, match="path, query"):
+                parse_cors_origins(raw)
+
+    def test_userinfo_rejected(self):
+        for raw in ("https://user@a.com", "https://user:pass@a.com"):
+            with pytest.raises(ValueError, match="userinfo"):
+                parse_cors_origins(raw)
+
+    def test_non_http_schemes_rejected(self):
+        for raw in ("ftp://a.com", "example.com", "chrome://a.com", "//a.com", "https://"):
+            with pytest.raises(ValueError):
+                parse_cors_origins(raw)
+
+    def test_normal_origins_accepted_including_port(self):
+        assert parse_cors_origins(
+            "http://127.0.0.1:5173,https://a.com:8443,https://sub.example.com"
+        ) == ["http://127.0.0.1:5173", "https://a.com:8443", "https://sub.example.com"]
+
+    def test_empty_still_allowed_and_credentials_stay_off(self):
+        assert parse_cors_origins("") == []
+        kwargs = build_cors_kwargs(_settings(cors_allow_origins=""))
+        assert kwargs["allow_origins"] == []
+        assert kwargs["allow_credentials"] is False
+
+    def test_error_message_does_not_echo_value(self):
+        sensitive = "https://a.com/?token=secretvalue123"
+        with pytest.raises(ValueError) as excinfo:
+            parse_cors_origins(sensitive)
+        message = str(excinfo.value)
+        assert "secretvalue123" not in message
+        assert "a.com" not in message
+
+    def test_build_cors_kwargs_rejects_wildcard(self):
+        with pytest.raises(ValueError):
+            build_cors_kwargs(_settings(cors_allow_origins="*"))
