@@ -1,89 +1,126 @@
 # وضعیت فعلی و مسائل باز — CURRENT_STATUS_AND_OPEN_ISSUES_FA.md
 
-**نسخه:** 1.0.0  
-**تاریخ:** ۱۴۰۵/۰۸/۲۰ (2026-11-11)
+**نسخه:** 2.0.0  
+**تاریخ:** ۱۴۰۵/۱۰/۱۵ (2026-12-06)  
+**وضعیت:** 📦 **تحویل نهایی (Final Handoff)**
 
 ---
 
-## ۱) فعالیت‌های انجام‌شده
+## ۱) خلاصهٔ نهایی تحویل
 
-### کد (تماماً compile شده ✅)
+| مورد | وضعیت |
+|------|-------|
+| کد بک‌اند (FastAPI + models + services + tests) | ✅ کامل، compile شده |
+| کد فرانت (React + TypeScript + Vite) | ✅ کامل، build شده |
+| Migrations (Alembic 0001–0015) | ✅ موجود، آمادهٔ اجرا |
+| مستندات فارسی (۹ سند) | ✅ موجود |
+| Docker Compose + .env.example | ✅ موجود |
+| بستهٔ تحویل ZIP + SHA-256 | ✅ `delivery/barnamehsaz_novin_handoff.zip` |
+| Git repo (`.repo-staging`) | ✅ ۲ commit، tree clean |
+| Node.js pin (`.nvmrc` + `engines`) | ✅ Node 24+ |
+
+---
+
+## ۲) فعالیت‌های انجام‌شده
+
+### کد
 | ماژول | وضعیت | خطوط |
 |--------|-------|-------|
 | Backend models (base, phase2-4) | ✅ کامل | ~1100 خط |
 | Backend routers (auth, phase2-4, export) | ✅ کامل | ~900 خط |
 | Backend services (solver, preflight, stale, export) | ✅ کامل | ~700 خط |
 | Frontend pages + components | ✅ کامل | ~1500 خط |
-| Tests (12 تست) | ✅ نوشته شده | tests/*.py |
-| Migrations (Alembic) | ✅ موجود | alembic/versions/ |
+| Tests (12 فایل تست + 1 آرشیو) | ✅ نوشته شده | tests/*.py |
+| Migrations (Alembic 0001–0015) | ✅ موجود | alembic/versions/ |
 | .env.example | ✅ با placeholderهای امن | backend/.env.example |
+| .nvmrc + engines (Node 24+) | ✅ اضافه شد | .nvmrc, frontend/package.json |
 
 ### مستندات موجود
 | سند | مسیر |
 |------|------|
+| README تحویل | `doc/HANDOFF_README_FA.md` |
+| معماری سیستم | `doc/SYSTEM_ARCHITECTURE_FA.md` |
+| مدل داده و workflow | `doc/DATA_MODEL_AND_WORKFLOWS_FA.md` |
+| وضعیت فعلی (این فایل) | `doc/CURRENT_STATUS_AND_OPEN_ISSUES_FA.md` |
+| تست و پذیرش | `doc/TESTING_AND_ACCEPTANCE_FA.md` |
+| استقرار Ubuntu 24 | `doc/DEPLOY_UBUNTU24_APACHE_POSTGRES_FA.md` |
+| نقشهٔ راه | `doc/ROADMAP_FA.md` |
+| ممیزی پاک‌سازی | `doc/CLEANUP_MANIFEST.md` |
 | مرجع فنی | `doc/SYSTEM_REFERENCE_FA.md` |
 | راهنمای کاربری | `doc/USER_GUIDE_FA.md` |
-| ممیزی پاک‌سازی | `doc/CLEANUP_MANIFEST.md` |
-| مرور workflow دسترسی | `doc/ACCESS_WORKFLOW_REVIEW.md` |
 
 ---
 
-## ۲) موارد واقعاً تست‌شده
+## ۳) موارد واقعاً تست‌شده
 
 | مورد | نتیجه |
 |------|-------|
-| Compilation | ✅ همه فایل‌ها بدون خطا compile می‌شوند |
-| Guard conftest.py | ✅ guard port+name فعال است |
-| Alembic env.py config | ✅ dotenv load اضافه شد |
-| DB connection from app | ❌ auth failed (port 5434) |
-| Test execution | ❌ **0/12** — مسدود به دلیل DB |
+| Compilation (Python + TS) | ✅ همه فایل‌ها بدون خطا |
+| Guard conftest.py (port 5434) | ✅ فعال |
+| Alembic env.py dotenv | ✅ تأیید شده |
+| بدون DB: test_password_utils (6/6) | ✅ |
+| بدون DB: test_seed_guard (3/3) | ✅ |
+| بدون DB: test_regressions (8/8) | ✅ |
+| با DB: ۱۰ فایل تست (auth, phase2-4, RBAC, export) | ❌ اجرا نشده — DB access blocked |
+| Migrations اجرا روی DB واقعی | ❌ نیاز به DB admin |
+| smoke test روی سرور | ❌ نیاز به deploy |
 
 ---
 
-## ۳) blockerها
+## ۴) Blockerهای باقی‌مانده
 
-### masdood: Database Authentication
+### ۴.۱ Database Authentication
 ```
 FATAL: password authentication failed for user "barnamehsaz"
 Target: localhost:5434/barnamehsaz_novin_test
-Driver: psycopg2-binary
-Status: BLOCKED (requires DB admin action)
 ```
-
 **اقدام لازم DB Admin:**
 ```bash
 psql -U barnamehsaz -h localhost -p 5434 -d barnamehsaz_novin_test
-# اگر fail شد → pg_hba.conf را بررسی کنید
+# در صورت failure → pg_hba.conf را بررسی کنید
 ```
 
-### Migration Revision Status
-- **وضعیت:** نامشخص/بررسی‌نشده (چون اتصال DB نداریم)
-- آخرین migration شناخته‌شده: `0014_add_unit_id_to_memberships.py`
+### ۴.۲ Migrations
+- **وضعیت:** نهاده، اجرا نشده
+- آخرین migration: `0015_add_soft_delete_to_resources.py`
+- **دستور اجرا:** `APP_ENV=test DB_PORT=5434 alembic upgrade head`
 
 ---
 
-## ۴) موارد اجرا‌نشده
+## ۵) موارد اجرا‌نشده
 
 | مورد | علت |
 |------|-----|
-| اجرای 12 تست | DB auth blocked |
-| اعمال migration ها | نیاز به DB access |
+| اجرای ۱۰ فایل تست DB | DB auth blocked |
+| اعمال migrations | نیاز به DB access |
 | smoke test روی سرور | نیاز به deploy |
 | UI interaction test | نیاز به running server |
 
 ---
 
-## ۵) موارد تأییدنشدہ از کد
+## ۶) موارد تأییدنشده از کد
 
 | ادعا | وضعیت تأیید |
 |------|-------------|
 | فیلتر CourseOffering بر اساس واحد | ⏳ کد موجود، تست اجرا نشده |
 | گیت preflight/publish بر اساس واحدهای چرخه | ⏳ کد موجود، تست اجرا نشده |
-| فیلتر برنامه منتشرشده در APIها | ⏳ کد موجود، تست اجرا نشده |
-| استفاده مجدد از درس/استاد بدون duplicate | ⏳ کد موجود، تست اجرا نشده |
+| فیلتر برنامهٔ منتشرشده در APIها | ⏳ کد موجود، تست اجرا نشده |
+| استفادهٔ مجدد از درس/استاد بدون duplicate | ⏳ کد موجود، تست اجرا نشده |
 | رابط ویرایش/بایگانی چرخه | ⏳ کد موجود، تست اجرا نشده |
 | guard تست برای DB تست پورت 5434 | ✅ تأیید شد |
 
 ---
 
-*پایان گزارش وضعیت.*
+## ۷) تحویل نهایی
+
+| مورد | جزئیات |
+|------|---------|
+| ZIP تحویل | `delivery/barnamehsaz_novin_handoff.zip` |
+| SHA-256 | `9635b7c3f12ed3ec296be7ff2b6b471e02121fc918a557fda18a6804b8c9d214` |
+| تعداد فایل | ۱۶۵ entry |
+| حجم فشرده | ~۴۲۵ KB |
+| Git repo | `.repo-staging/` — ۲ commit، tree clean |
+
+---
+
+*پایان گزارش نهایی تحویل.*
