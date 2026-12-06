@@ -16,8 +16,8 @@
 | مستندات فارسی (۹ سند) | ✅ موجود |
 | Docker Compose + .env.example | ✅ موجود |
 | بستهٔ تحویل ZIP + SHA-256 | ✅ `delivery/barnamehsaz_novin_handoff.zip` |
-| Git repo (`.repo-staging`) | ✅ ۲ commit، tree clean |
-| Node.js pin (`.nvmrc` + `engines`) | ✅ Node 24+ |
+| Git repo (`.repo-staging`) | ✅ branch `main`، hash `f7d8330`، tree clean |
+| Node.js pin (`.nvmrc` + `engines`) | ✅ `.nvmrc`: 24، `engines`: `22 \|\| 24` |
 
 ---
 
@@ -33,7 +33,7 @@
 | Tests (12 فایل تست + 1 آرشیو) | ✅ نوشته شده | tests/*.py |
 | Migrations (Alembic 0001–0015) | ✅ موجود | alembic/versions/ |
 | .env.example | ✅ با placeholderهای امن | backend/.env.example |
-| .nvmrc + engines (Node 24+) | ✅ اضافه شد | .nvmrc, frontend/package.json |
+| .nvmrc + engines | ✅ `.nvmrc`: 24، `engines`: `22 || 24` | .nvmrc, frontend/package.json |
 
 ### مستندات موجود
 | سند | مسیر |
@@ -86,6 +86,12 @@ psql -U barnamehsaz -h localhost -p 5434 -d barnamehsaz_novin_test
 - آخرین migration: `0015_add_soft_delete_to_resources.py`
 - **دستور اجرا:** `APP_ENV=test DB_PORT=5434 alembic upgrade head`
 
+### ۴.۳ CORS در production (باز)
+- **وضعیت:** `allow_origins=["*"]` همراه با `allow_credentials=True` در `backend/app/main.py`
+- **مشکل:** wildcard origin با credentials در production نامناسب است
+- **اقدام لازم:** تعیین دامنه‌های واقعی (frontend + API) و تنظیم `allow_origins` به allowlist صریح
+- **توضیح:** تا تعیین دامنه‌های واقعی، کد CORS تغییر نمی‌کند
+
 ---
 
 ## ۵) موارد اجرا‌نشده
@@ -96,6 +102,7 @@ psql -U barnamehsaz -h localhost -p 5434 -d barnamehsaz_novin_test
 | اعمال migrations | نیاز به DB access |
 | smoke test روی سرور | نیاز به deploy |
 | UI interaction test | نیاز به running server |
+| تنظیم CORS production (allowlist صریح) | نیاز به دامنه‌های واقعی |
 
 ---
 
@@ -120,7 +127,7 @@ psql -U barnamehsaz -h localhost -p 5434 -d barnamehsaz_novin_test
 | SHA-256 | `9635b7c3f12ed3ec296be7ff2b6b471e02121fc918a557fda18a6804b8c9d214` |
 | تعداد فایل | ۱۶۵ entry |
 | حجم فشرده | ~۴۲۵ KB |
-| Git repo | `.repo-staging/` — ۲ commit، tree clean |
+| Git repo | `.repo-staging/` — branch `main`، hash `f7d8330`، tree clean |
 
 ---
 

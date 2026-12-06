@@ -10,23 +10,29 @@
 |--------|------------|
 | Ubuntu Server | 24.04 LTS |
 | Python | 3.12+ |
-| Node.js | 24+ (22 هم پشتیبانی) |
+| Node.js | 24.x (توصیه‌شده) / 22.x (پشتیبانی) |
 | PostgreSQL | 16+ |
 | Apache | 2.4+ |
 
 ---
 
-## ۲) استخراج بسته
+## ۲) بدست آوردن سورس
 
-بسته تحویل به‌صورت ZIP است:
+### روش اصلی: clone مخزن Git
+```bash
+git clone git@github.com:littleprogrammer369/Curriculum-automation-NOVIN.git
+cd Curriculum-automation-NOVIN
+```
 
+### روش جایگزین: بستهٔ ZIP (فقط توزیع بدون Git)
+بستهٔ `barnamehsaz_novin_handoff.zip` **در مخزن Git نیست** — فقط در پوشهٔ جداگانهٔ `delivery/` موجود است:
 ```bash
 mkdir -p /opt/barnamehsaz-novin
 cd /opt/barnamehsaz-novin
-unzip ~/downloads/barnamehsaz_novin_delivery.zip
+unzip ~/downloads/barnamehsaz_novin_handoff.zip
 ```
 
-> **توجه:** `node_modules/`، `.venv/`، `dist/`، `__pycache__/` و `.env` در بسته نیستند.
+> **توجه:** `node_modules/`، `.venv/`، `dist/`، `__pycache__/` و `.env` در هیچ‌کدام از این بسته‌ها نیستند.
 
 ---
 

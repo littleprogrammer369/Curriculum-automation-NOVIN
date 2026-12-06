@@ -7,7 +7,7 @@
 | نرم‌افزار | نسخه |
 |-----------|------|
 | Python | 3.12+ |
-| Node.js | 24+ (22 هم) |
+| Node.js | 24.x (توصیه‌شده) / 22.x (پشتیبانی) — `.nvmrc`: 24، `engines`: `22 \|\| 24` |
 | PostgreSQL | 16+ (تست روی port 5434) |
 
 ## شروع با Git (روش اصلی)
@@ -37,7 +37,7 @@ npm ci
 npm run dev
 ```
 
-> **روش جایگزین (ZIP):** بستهٔ `delivery/barnamehsaz_novin_handoff.zip` برای توزیع بدون Git در دسترس است، ولی روش رسمی clone مخزن است.
+> **روش جایگزین (ZIP):** بستهٔ `barnamehsaz_novin_handoff.zip` برای توزیع بدون Git در دسترس است (فقط در `delivery/`، **نه** در مخزن Git). روش رسمی، clone مخزن است.
 
 - API Base: http://localhost:8000/api/v1
 - Frontend dev: http://localhost:5173/barnamehsaz/
