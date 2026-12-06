@@ -61,7 +61,8 @@
 | بدون DB: test_password_utils (6/6) | ✅ |
 | بدون DB: test_seed_guard (3/3) | ✅ |
 | بدون DB: test_regressions (14/14) | ✅ |
-| **مجموع بدون DB** | **✅ 23/23** |
+| بدون DB: test_cors (23/23) | ✅ |
+| **مجموع بدون DB** | **✅ 46/46** |
 | با DB: ۱۰ فایل تست (auth, phase2-4, RBAC, export) | ❌ اجرا نشده — DB access blocked |
 | Migrations اجرا روی DB واقعی | ❌ نیاز به DB admin |
 | smoke test روی سرور | ❌ نیاز به deploy |
@@ -95,7 +96,7 @@ psql -U barnamehsaz -h localhost -p 5434 -d barnamehsaz_novin_test
   - `CORS_ALLOW_ORIGINS` پر → **فقط** originهای صریحِ تنظیم‌شده مجازند؛ wildcard و regex باز وجود ندارد
   - `allow_credentials` همیشه `False` است (auth بearer-token؛ وابستگی به cookie ندارد)
   - `_production_safety_check` دیگر CORS خالی را رد نمی‌کند (فقط placeholder `SECRET_KEY`/`DB_PASSWORD` و `APP_DEBUG=true` را)
-- **تست‌ها:** `backend/tests/test_cors.py` — ۱۴ تست مستقل از DB (ASGI app کوچک با همان kwargs؛ بدون import `app.main` و بدون startup)
+- **تست‌ها:** `backend/tests/test_cors.py` — ۲۳ تست مستقل از DB (ASGI app کوچک با همان kwargs؛ بدون import `app.main` و بدون startup)
 - **اقدام deploy-time:** deploy هم‌مبدأ (Vite dev-proxy یا reverse-proxy روی یک origin) به دامنهٔ CORS **نیاز ندارد**. فقط اگر مصرف‌کنندهٔ cross-origin واقعی اضافه شد، originهای صریح آن در `CORS_ALLOW_ORIGINS` قرار بگیرد.
 
 ---

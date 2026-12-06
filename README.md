@@ -64,23 +64,26 @@ npm run dev
 
 ## وضعیت تست‌ها
 
-### بدون DB (۳۷ تست)
+### بدون DB (۴۶ تست)
 
 | فایل | تست‌ها | وضعیت |
 |------|--------|-------|
 | `test_password_utils.py` | ۶ | ✅ اجرا شده |
 | `test_seed_guard.py` | ۳ | ✅ اجرا شده |
 | `test_regressions.py` | ۱۴ | ✅ اجرا شده |
-| `test_cors.py` | ۱۴ | ✅ اجرا شده |
-| **مجموع** | **۳۷** | **✅ 37/37** |
+| `test_cors.py` | ۲۳ | ✅ اجرا شده |
+| **مجموع** | **۴۶** | **✅ 46/46** |
 
-> اجرای بدون DB (bypass conftest):
+> اجرای بدون DB (دقیقاً و فقط همین ۴ فایل؛ ۶+۳+۱۴+۲۳ = ۴۶):
 > ```bash
 > cd backend
-> python3 -m pytest tests/test_password_utils.py tests/test_seed_guard.py tests/test_regressions.py tests/test_cors.py -v --noconftest
+> python3 -m pytest tests/test_password_utils.py tests/test_seed_guard.py tests/test_regressions.py -v --noconftest
+> python3 -m pytest tests/test_cors.py -v --noconftest   # روش ایزوله: ASGI app کوچک، بدون app.main و DB
 > ```
+>
+> **دربارهٔ `--noconftest`:** `conftest.py` fixtureهای وابسته به PostgreSQL تست (port 5434) را تعریف می‌کند؛ `--noconftest` فقط از بارگیری این conftest جلوگیری می‌کند، چون هر ۴ تست بالا به‌طور کامل بدون DB و بدون `app.main` اجرا می‌شوند. این **دورزدن یک باگ در conftest نیست** — conftest برای تست‌های DB لازم است و دست‌نخورده می‌ماند.
 
-> **توضیح اختلاف ۱۷/۱۷ با ۳۷/۳۷:** گزارش‌های قبلی `test_regressions.py` را ۸ تست می‌دادند، در حالی که فایل فعلی ۱۴ تست دارد (۶ تست `TestProductionSafetyCheck` در اواخر توسعه اضافه شده‌اند). به‌علاوه `test_cors.py` (۱۴ تست، ASGI app کوچک و مستقل از DB، بدون import `app.main`) به مجموعهٔ بدون-DB اضافه شده است. مجموع واقعی: ۶+۳+۱۴+۱۴ = **۳۷**.
+> **توضیح شمارها:** گزارش‌های قبلی ۱۷/۱۷ و ۲۳/۲۳ (و ۳۷/۳۷) را می‌دادند؛ شمار فعلی **۴۶/۴۶** است: `test_cors.py` ۲۳ تست دارد (۱۴ تست پایه + ۹ تست اعتبارسنجی origin از hardening wildcard/URL) و `test_regressions.py` ۱۴ تست.
 
 ### با DB (نیاز به PostgreSQL)
 

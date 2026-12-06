@@ -103,8 +103,9 @@ npm run build
 | Seed guard | `test_seed_guard.py` | ✅ **اجرا شده** (3/3) |
 | Password hashing | `test_password_utils.py` | ✅ **اجرا شده** (6/6) |
 | Regressions (volume, prefix, imports, prod-safety) | `test_regressions.py` | ✅ **اجرا شده** (14/14) |
+| CORS (origin parser/kwargs/guard/middleware) | `test_cors.py` | ✅ **اجرا شده** (23/23) |
 
-**مجموع اجرا شده:** 23/23 بدون DB
+**مجموع اجرا شده:** 46/46 بدون DB (6 + 3 + 14 + 23)
 **مجموع نیازمند DB:** ۱۰ فایل تست (اجرا نشده)
 
 > **دقت:** فایل `test_phase4_api.py.new` در این مخزن عمومی وجود ندارد و track نشده است؛ به‌هیچ‌وجه نباید به آن اضافه شود. تست `infeasible_missing_room` در فایل اصلی `test_phase4_api.py` گنجانده شده و نسخهٔ قدیمی که خارج از این مخزن نگهداری می‌شود، باید دست‌نخورده بماند.
