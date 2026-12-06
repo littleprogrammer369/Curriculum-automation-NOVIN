@@ -4,6 +4,7 @@ from fastapi.security import OAuth2PasswordBearer
 from typing import Optional
 from sqlalchemy.orm import Session
 from app.core.config import get_settings
+from app.core.cors import build_cors_kwargs
 from app.database import Base, engine, get_db, SessionLocal
 from app.models.base import AuditEvent
 
@@ -18,13 +19,13 @@ app = FastAPI(
     redoc_url=None,
 )
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],  # restrict in production
-    allow_credentials=True,
-    allow_methods=["*"], 
-    allow_headers=["*"],
-)
+# CORS — see app/core/cors.py:
+# - explicit origin allowlist when CORS_ALLOW_ORIGINS is set (required in
+#   production; startup fails closed without it, see _production_safety_check)
+# - permissive origin echo otherwise (development/test convenience)
+# '*' is never combined with allow_credentials (browser rejects wildcard
+# Access-Control-Allow-Origin on credentialed requests).
+app.add_middleware(CORSMiddleware, **build_cors_kwargs(settings))
 
 # Wire in Phase 2 router
 # -----------------------------

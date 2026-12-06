@@ -21,6 +21,13 @@ class Settings(BaseSettings):
     pass_min_length: int = 8
     password_hash: str = "argon2id"
 
+    # CORS
+    # Comma-separated origin allowlist, e.g.
+    # https://app.example.com,https://api.example.com
+    # Empty in development/test: permissive origin echo.
+    # Required in production — startup fails closed without it.
+    cors_allow_origins: str = ""
+
     # OTP
     otp_expiry_minutes: int = 15
 
@@ -52,6 +59,7 @@ def _production_safety_check(s: "Settings") -> None:
     - ``secret_key`` must NOT be the placeholder default
     - ``db_password`` must NOT be the placeholder default
     - ``app_debug`` must be ``False``
+    - ``cors_allow_origins`` must be a non-empty explicit origin allowlist
 
     Raises ``RuntimeError`` (fatal, prevents startup) on any violation.
     """
@@ -64,6 +72,12 @@ def _production_safety_check(s: "Settings") -> None:
         problems.append("DB_PASSWORD is still the placeholder — set a real password")
     if s.app_debug:
         problems.append("APP_DEBUG must be false in production")
+    if not [o for o in s.cors_allow_origins.split(",") if o.strip()]:
+        problems.append(
+            "CORS_ALLOW_ORIGINS is empty — production must set an explicit "
+            "origin allowlist (comma-separated frontend+API domains); "
+            "a wildcard origin with credentials is not allowed"
+        )
     if problems:
         raise RuntimeError(
             "FATAL: production configuration is insecure:\n"

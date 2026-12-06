@@ -86,11 +86,17 @@ psql -U barnamehsaz -h localhost -p 5434 -d barnamehsaz_novin_test
 - آخرین migration: `0015_add_soft_delete_to_resources.py`
 - **دستور اجرا:** `APP_ENV=test DB_PORT=5434 alembic upgrade head`
 
-### ۴.۳ CORS در production (باز)
-- **وضعیت:** `allow_origins=["*"]` همراه با `allow_credentials=True` در `backend/app/main.py`
-- **مشکل:** wildcard origin با credentials در production نامناسب است
-- **اقدام لازم:** تعیین دامنه‌های واقعی (frontend + API) و تنظیم `allow_origins` به allowlist صریح
-- **توضیح:** تا تعیین دامنه‌های واقعی، کد CORS تغییر نمی‌کند
+### ۴.۳ CORS در production (حل شد — دامنه‌گذاری باقی است)
+- **وضعیت:** کد اصلاح شد — `allow_origins=["*"]` دی‌فالت دیگر وجود ندارد
+- **راه‌حل:**
+  - `backend/app/core/cors.py`: تابع خالص `build_cors_kwargs()` + `parse_cors_origins()`
+  - `backend/app/core/config.py`: فیلد جدید `CORS_ALLOW_ORIGINS` (خروجی `Settings`)
+  - `backend/app/main.py`: middleware روی `build_cors_kwargs(settings)` ساخته می‌شود
+  - اگر allowlist صریح تنظیم شود، origin ارسالی (echo) بازگشت می‌دهد — سازگار با `allow_credentials=True`
+  - اگر خالی باشد و `app_env=development|test` باشد، origin از regex `.*` echo می‌شود (توسعهٔ محلی)
+  - **fail-closed production:** اگر `APP_ENV=production` یا `prod` و `CORS_ALLOW_ORIGINS` خالی باشد، `_production_safety_check` خطای fatal می‌دهد و استارت رد نمی‌شود
+- **تست‌ها:** `backend/tests/test_cors.py` — ۱۴ تست (parse + kwargs + guard + live middleware بدون DB)
+- **اقدام باقی‌مانده (deploy-time):** قبل از اجرا در production، `CORS_ALLOW_ORIGINS` در `.env` را به دامنه‌های واقعی frontend + API تنظیم کنید؛ نمونه در `backend/.env.example`
 
 ---
 
@@ -102,7 +108,7 @@ psql -U barnamehsaz -h localhost -p 5434 -d barnamehsaz_novin_test
 | اعمال migrations | نیاز به DB access |
 | smoke test روی سرور | نیاز به deploy |
 | UI interaction test | نیاز به running server |
-| تنظیم CORS production (allowlist صریح) | نیاز به دامنه‌های واقعی |
+| تنظیم دامنه‌های واقعی در `.env` (CORS_ALLOW_ORIGINS) | مورد deploy-time — کد، guard و تست‌ها آماده است |
 
 ---
 

@@ -56,7 +56,7 @@ npm run dev
 │   │   └── services/ # solver, preflight, export
 │   ├── alembic/      # 15 migration (0001-0015)
 │   ├── scripts/      # seed و ابزارهای کمکی
-│   └── tests/        # ۱۴ فایل تست (۱۳ ماژول تست + conftest)
+│   └── tests/        # ۱۵ فایل تست (۱۴ ماژول تست + conftest)
 ├── frontend/         # React + TypeScript + Vite (base: /barnamehsaz/)
 ├── doc/              # مستندات فارسی
 └── docker-compose.yml
