@@ -33,7 +33,7 @@
 | Tests (12 فایل تست + 1 آرشیو) | ✅ نوشته شده | tests/*.py |
 | Migrations (Alembic 0001–0015) | ✅ موجود | alembic/versions/ |
 | .env.example | ✅ با placeholderهای امن | backend/.env.example |
-| .nvmrc + engines | ✅ `.nvmrc`: 24، `engines`: `22 || 24` | .nvmrc, frontend/package.json |
+| .nvmrc + engines | ✅ `.nvmrc`: 24، `engines`: `22 \|\| 24` | .nvmrc, frontend/package.json |
 
 ### مستندات موجود
 | سند | مسیر |
