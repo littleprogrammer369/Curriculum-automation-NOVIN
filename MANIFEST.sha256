@@ -75,8 +75,8 @@ fa02b629087f3c7461e02032e17adf6e1857dc260207f39ba1197424e9a9de62  ./doc/USER_GUI
 a56e6705281fe1b8e291127afb5aa71d77f4ff76d0dca1fa264a88a3eadc4ec2  ./frontend/.env.example
 6fb106456ab12c492fc8d2cf29ef159db0ff5c7d295042b5fde47115e8fd2dd2  ./frontend/.gitignore
 2a052a989f2bbe833e5cb114189497b2dffe9877d2cf6b1fad2931ce67eb4053  ./frontend/index.html
-5c4c0148db13671cb686cfea54e158cd0e67a4e8025ea14b001406623fecd67b  ./frontend/package.json
-358e8839f79e40d7bc48b166b13a32b5e625ba37e74299973103ff8f180fbf68  ./frontend/package-lock.json
+71f4d6b7a2cdd4cc7f5e7d4bea750d6415f1c8bfe5119bf1cf41b5c8cf6561f3  ./frontend/package.json
+04dd974f2d3ccedcbfdbc5986564a38e0e5937efb07d09bd0630cae522533cbf  ./frontend/package-lock.json
 7c42112a42462dec275a66e2a0cdf49785e374be3065d6ea9aa02b1d88682283  ./frontend/README.md
 dfafdc7c7f85a9cbcbcd0fceae13a99af825f00daaaa439ebfce0b414ae380cd  ./frontend/src/App.tsx
 3eebce6f61830e71320e01ac650b7c202e1e25ac51d7364ce0a9e275f08bfd9c  ./frontend/src/components/logo.tsx
