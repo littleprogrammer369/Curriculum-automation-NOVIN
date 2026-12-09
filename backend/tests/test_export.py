@@ -93,7 +93,8 @@ def clean_state(db_session):
         SubmissionRevision, Submission, MeetingRequirement, OfferingCohort,
         OfferingUnit, CourseOffering, Course, CycleCohort, Cohort,
         ResourceCommitment, ResourceAvailability, Resource, CycleUnit,
-        PlanningCycle, Unit, Membership, RefreshSession, User, Organization,
+        # memberships reference units (FK, migration 0014): child before parent
+        PlanningCycle, Membership, Unit, RefreshSession, User, Organization,
     ]
     for tbl in tables:
         db_session.query(tbl).delete()

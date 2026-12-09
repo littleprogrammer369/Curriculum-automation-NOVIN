@@ -79,8 +79,9 @@ def clean_state(db_session):
     db_session.query(Resource).delete()
     db_session.query(CycleUnit).delete()
     db_session.query(PlanningCycle).delete()
-    db_session.query(Unit).delete()
+    # memberships.unit_id is an FK into units (migration 0014): child before parent
     db_session.query(Membership).delete()
+    db_session.query(Unit).delete()
     db_session.query(RefreshSession).delete()
     db_session.query(User).delete()
     db_session.query(Organization).delete()
@@ -105,7 +106,12 @@ def _seed(db):
                organization_id=org.id)
     db.add(mgr)
     db.flush()
-    db.add(Membership(user_id=mgr.id, organization_id=org.id, role="unit_manager"))
+    # migration 0014: unit_manager must bind a real unit
+    unit = Unit(name="Test Unit", organization_id=org.id)
+    db.add(unit)
+    db.flush()
+    db.add(Membership(user_id=mgr.id, organization_id=org.id, role="unit_manager",
+                      unit_id=unit.id))
     db.commit()
 
 

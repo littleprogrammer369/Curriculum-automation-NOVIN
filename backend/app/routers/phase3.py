@@ -575,9 +575,9 @@ def preflight(
     
     # GATE: Check cycle-specific unit submission requirement
     for cycle in cycles:
-        status = get_submission_status(cycle.id, db)
-        total_units = status["total_units"]
-        submitted_count = status["submitted_count"]
+        sub_status = get_submission_status(cycle.id, db)
+        total_units = sub_status["total_units"]
+        submitted_count = sub_status["submitted_count"]
         if submitted_count < total_units:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,

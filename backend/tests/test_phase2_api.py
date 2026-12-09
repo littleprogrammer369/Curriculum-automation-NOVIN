@@ -64,8 +64,13 @@ def _seed(db):
                organization_id=org.id)
     db.add_all([admin, mgr])
     db.flush()
+    # migration 0014: unit_manager must bind a real unit
+    unit = Unit(name="Test Unit", organization_id=org.id)
+    db.add(unit)
+    db.flush()
     db.add(Membership(user_id=admin.id, organization_id=org.id, role="admin"))
-    db.add(Membership(user_id=mgr.id, organization_id=org.id, role="unit_manager"))
+    db.add(Membership(user_id=mgr.id, organization_id=org.id, role="unit_manager",
+                      unit_id=unit.id))
     db.commit()
     return org, admin, mgr
 
@@ -101,11 +106,15 @@ def _wipe_auth(db):
     db.query(Resource).delete()
     db.query(CycleUnit).delete()
     db.query(PlanningCycle).delete()
+    # memberships.unit_id is an FK into units (migration 0014): child before parent
+    db.query(Membership).delete()
     db.query(Unit).delete()
     from app.models.base import RefreshSession, AuditEvent
+    from app.models.phase3 import DomainAuditEvent
     db.query(RefreshSession).delete()
     db.query(AuditEvent).delete()
-    db.query(Membership).delete()
+    # domain_audit_events.actor_user_id is an FK into users: child before parent
+    db.query(DomainAuditEvent).delete()
     db.query(User).delete()
     db.query(Organization).delete()
     db.commit()

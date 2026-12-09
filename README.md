@@ -89,7 +89,8 @@ npm run dev
 
 | دسته | وضعیت |
 |---|---|
-| تست‌های DB (auth, phase2-4, RBAC, export, access) | ❌ اجرا نشده — نیاز به PostgreSQL روی port 5434 |
-| Migrations (alembic upgrade) | ❌ اجرا نشده — نیاز به DB access |
+| تست‌های DB (۱۰ فایل: access_control, auth, export, p2ac, phase2, phase3, phase4, rbac, rbac_real, session_utils) | ✅ اجرا شده (153/153) — روی DB تست ایزوله `localhost:5434/barnamehsaz_novin_test` |
+| کل suite (199 تست) | ✅ 199/199 |
+| Migrations (alembic upgrade 0001→0015) | ✅ اجرا شده روی DB تست (head=0015) |
 
 **قانون اول:** هیچ migration روی DB واقعی، هیچ deployment، restart، Apache، UFW، volumeهای موجود یا networkهای موجود انجام نمی‌شود. دیتابیس جدید، volume و credentialهای استقلال‌آمیز است.

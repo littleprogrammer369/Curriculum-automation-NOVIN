@@ -70,11 +70,13 @@ def clean_state(db_session):
     db_session.query(Resource).delete()
     db_session.query(CycleUnit).delete()
     db_session.query(PlanningCycle).delete()
+    # memberships.unit_id is an FK into units (migration 0014): child rows
+    # must be deleted before their parent units.
+    db_session.query(Membership).delete()
     db_session.query(Unit).delete()
     # Wipe auth state (children first, then organizations)
     db_session.query(RefreshSession).delete()
     db_session.query(AuditEvent).delete()
-    db_session.query(Membership).delete()
     db_session.query(User).delete()
     db_session.query(Organization).delete()
     db_session.commit()
@@ -102,16 +104,22 @@ def _seed_demo(db_session):
     db_session.add(org)
     db_session.flush()
     org_id = org.id
+    # migration 0014: unit_manager memberships must bind a real unit
+    from app.models.phase2 import Unit
+    unit = Unit(name="واحد آزمایشی", organization_id=org_id)
+    db_session.add(unit)
+    db_session.flush()
     accounts = [
-        (DEMO_ADMIN, "مدیر کل آزمایشی", "admin", True),
-        (DEMO_MGR, "کارمند شماره ۱", "unit_manager", True),
+        (DEMO_ADMIN, "مدیر کل آزمایشی", "admin", True, None),
+        (DEMO_MGR, "کارمند شماره ۱", "unit_manager", True, unit.id),
     ]
-    for email, name, role, must_change in accounts:
+    for email, name, role, must_change, unit_id in accounts:
         user = User(email=email, password_hash=hash_password(DEMO_PASSWORD), full_name=name,
                     must_change_password=must_change, is_active=True, organization_id=org_id)
         db_session.add(user)
         db_session.flush()
-        db_session.add(Membership(user_id=user.id, organization_id=org_id, role=role))
+        db_session.add(Membership(user_id=user.id, organization_id=org_id, role=role,
+                                  unit_id=unit_id))
     db_session.commit()
 
 

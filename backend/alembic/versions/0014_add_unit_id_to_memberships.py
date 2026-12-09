@@ -32,7 +32,7 @@ def upgrade() -> None:
     backfill_sql = """
     UPDATE memberships m
     SET unit_id = (
-        SELECT DISTINCT cu.unit_id
+        SELECT cu.unit_id
         FROM cycle_units cu
         WHERE cu.responsible_user_id = m.user_id
         ORDER BY cu.created_at DESC
@@ -41,7 +41,7 @@ def upgrade() -> None:
     WHERE m.role = 'unit_manager'
     AND m.unit_id IS NULL
     AND EXISTS (
-        SELECT 1 FROM cycle_units cu 
+        SELECT 1 FROM cycle_units cu
         WHERE cu.responsible_user_id = m.user_id
     )
     """

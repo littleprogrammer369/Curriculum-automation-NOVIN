@@ -119,6 +119,7 @@ def _get_assignment_query_base_pdf(db, run_id: int, unit_id: Optional[int] = Non
     return q
 
 def _render_assignments(elements, style, db, cycle_id: int, run_id: int, unit_id: Optional[int] = None) -> None:
+    from app.models.phase4 import SolverAssignment
     assigns = (
         _get_assignment_query_base_pdf(db, run_id, unit_id)
         .order_by(SolverAssignment.weekday, SolverAssignment.start_hhmm)
@@ -162,6 +163,7 @@ def _render_assignments(elements, style, db, cycle_id: int, run_id: int, unit_id
 
 
 def _render_calendar(elements, style, db, run_id: int, unit_id: Optional[int] = None) -> None:
+    from app.models.phase4 import SolverAssignment
     starts = sorted({a.start_hhmm for a in
                      _get_assignment_query_base_pdf(db, run_id, unit_id).all()})
     elements.append(Paragraph("تقویم هفتگی (بازه‌ها × روزهای هفته)", style["Heading1"]))

@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models.base import User
+from app.models.phase2 import PlanningCycle
 from app.models.phase4 import (
     PublishedSchedule, PUBLISHED_STATUS_DRAFT, PUBLISHED_STATUS_CURRENT,
     PUBLISHED_STATUS_PREVIOUS, PUBLISHED_STATUS_STALE, SolverRun,

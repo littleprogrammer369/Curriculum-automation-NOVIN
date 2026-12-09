@@ -11,11 +11,53 @@ from sqlalchemy.orm import Session
 from fastapi.testclient import TestClient
 from app.database import get_db
 from app.main import app
-from app.models.base import User, Membership, Organization
-from app.models.phase2 import Unit, Resource, PlanningCycle, CycleUnit
+from app.models.base import User, Membership, Organization, RefreshSession, AuditEvent
+from app.models.phase2 import (
+    Unit, Resource, PlanningCycle, CycleUnit, MeetingRequirement,
+    OfferingCohort, OfferingUnit, CourseOffering, Course, CycleCohort,
+    Cohort, ResourceCommitment, ResourceAvailability,
+)
+from app.models.phase3 import (
+    Submission, SubmissionRevision, SubmissionComment, WizardDraft,
+    SharedOfferingApproval, DomainAuditEvent,
+)
+from app.models.phase4 import SolverRun, SolverAssignment, OfferingCorrection
 from app.core.rbac import ROLE_ADMIN, ROLE_UNIT_MANAGER
 from tests.conftest import test_engine, TestSessionLocal
 from app.database import Base
+
+
+def _wipe_all(db: Session) -> None:
+    """Wipe all test data, children before parents (FK-safe order)."""
+    db.query(SolverAssignment).delete()
+    db.query(OfferingCorrection).delete()
+    db.query(SolverRun).delete()
+    db.query(DomainAuditEvent).delete()
+    db.query(SharedOfferingApproval).delete()
+    db.query(WizardDraft).delete()
+    db.query(SubmissionComment).delete()
+    db.query(SubmissionRevision).delete()
+    db.query(Submission).delete()
+    db.query(MeetingRequirement).delete()
+    db.query(OfferingCohort).delete()
+    db.query(OfferingUnit).delete()
+    db.query(CourseOffering).delete()
+    db.query(Course).delete()
+    db.query(CycleCohort).delete()
+    db.query(Cohort).delete()
+    db.query(ResourceCommitment).delete()
+    db.query(ResourceAvailability).delete()
+    db.query(Resource).delete()
+    db.query(CycleUnit).delete()
+    db.query(PlanningCycle).delete()
+    # memberships reference units/users (FK): child before parent
+    db.query(Membership).delete()
+    db.query(Unit).delete()
+    db.query(RefreshSession).delete()
+    db.query(AuditEvent).delete()
+    db.query(User).delete()
+    db.query(Organization).delete()
+    db.commit()
 
 
 @pytest.fixture(scope="function")
@@ -23,14 +65,13 @@ def db_session():
     """Create test database session (5434 only)."""
     # Create all tables
     Base.metadata.create_all(bind=test_engine)
-    
+
     # Create session
     db = TestSessionLocal()
+    _wipe_all(db)
     yield db
     db.close()
-    
-    # Drop all tables after test
-    Base.metadata.drop_all(bind=test_engine)
+    # Note: schema is owned by Alembic; no drop_all in teardown.
 
 
 @pytest.fixture(scope="function")
@@ -130,14 +171,15 @@ def client(db_session: Session):
 
 def _get_token(user: User, org: Organization) -> str:
     """Generate test JWT token."""
-    from app.core.jwt_utils import encode_token
-    return encode_token({"sub": str(user.id), "org": org.id, "type": "access"})
+    from app.core.jwt_utils import create_access_token
+    # type="access" is added by create_access_token; org kept for RBAC checks
+    return create_access_token({"sub": str(user.id), "org": org.id})
 
 
 class TestResourceKindPermissions:
     """Test room vs instructor permissions."""
     
-    def test_admin_can_create_room(self, client: TestClient, test_users, test_org):
+    def test_admin_can_create_room(self, client: TestClient, test_users, test_org, test_memberships):
         """Admin creates room: expects 201."""
         response = client.post(
             "/api/v1/phase2/resources",
@@ -146,7 +188,7 @@ class TestResourceKindPermissions:
         )
         assert response.status_code == 201
     
-    def test_admin_can_create_instructor(self, client: TestClient, test_users, test_org):
+    def test_admin_can_create_instructor(self, client: TestClient, test_users, test_org, test_memberships):
         """Admin creates instructor: expects 201."""
         response = client.post(
             "/api/v1/phase2/resources",
@@ -155,7 +197,7 @@ class TestResourceKindPermissions:
         )
         assert response.status_code == 201
     
-    def test_unit_manager_cannot_create_room(self, client: TestClient, test_users, test_org):
+    def test_unit_manager_cannot_create_room(self, client: TestClient, test_users, test_org, test_memberships):
         """Unit manager creates room: expects 403."""
         response = client.post(
             "/api/v1/phase2/resources",
@@ -164,7 +206,7 @@ class TestResourceKindPermissions:
         )
         assert response.status_code == 403
     
-    def test_unit_manager_can_create_instructor(self, client: TestClient, test_users, test_org):
+    def test_unit_manager_can_create_instructor(self, client: TestClient, test_users, test_org, test_memberships):
         """Unit manager creates instructor: expects 201."""
         response = client.post(
             "/api/v1/phase2/resources",
@@ -178,7 +220,8 @@ class TestUnitIsolation:
     """Test unit isolation in submissions and offerings."""
     
     def test_unit_manager_cannot_list_other_units_submissions(
-        self, client: TestClient, db_session: Session, test_users, test_org, test_units
+        self, client: TestClient, db_session: Session, test_users, test_org, test_units,
+        test_memberships,
     ):
         """Unit manager umgr1 should not see submissions from unit 2."""
         from app.models.phase3 import Submission, SUB_DRAFT
@@ -215,7 +258,8 @@ class TestUnitIsolation:
 
     
     def test_unit_manager_cannot_view_other_units_submission_detail(
-        self, client: TestClient, db_session: Session, test_users, test_org, test_units
+        self, client: TestClient, db_session: Session, test_users, test_org, test_units,
+        test_memberships,
     ):
         """Unit manager umgr1 tries to view submission from unit 2: expects 403."""
         from app.models.phase3 import Submission, SUB_DRAFT
@@ -241,7 +285,8 @@ class TestUnitIsolation:
 
     
     def test_admin_can_see_all_submissions(
-        self, client: TestClient, db_session: Session, test_users, test_org, test_units
+        self, client: TestClient, db_session: Session, test_users, test_org, test_units,
+        test_memberships,
     ):
         """Admin should see submissions from all units."""
         from app.models.phase3 import Submission, SUB_DRAFT
@@ -275,7 +320,8 @@ class TestWorkflowGating:
     """Test 5-unit workflow gating."""
     
     def test_preflight_blocks_when_4_units_submitted(
-        self, client: TestClient, db_session: Session, test_users, test_org, test_units
+        self, client: TestClient, db_session: Session, test_users, test_org, test_units,
+        test_memberships,
     ):
         """Preflight should return 409 when only 4/5 units submitted."""
         from app.models.phase3 import Submission, SUB_SUBMITTED
@@ -311,7 +357,8 @@ class TestWorkflowGating:
         assert "4/5" in response.json()["detail"]
     
     def test_preflight_allows_when_5_units_submitted(
-        self, client: TestClient, db_session: Session, test_users, test_org, test_units
+        self, client: TestClient, db_session: Session, test_users, test_org, test_units,
+        test_memberships,
     ):
         """Preflight should return 200 when all 5 units submitted."""
         from app.models.phase3 import Submission, SUB_SUBMITTED
@@ -350,7 +397,8 @@ class TestOfferingsIsolation:
     """Test offerings unit isolation for unit managers."""
     
     def test_unit_manager_cannot_list_other_units_offerings(
-        self, client: TestClient, db_session: Session, test_users, test_org, test_units
+        self, client: TestClient, db_session: Session, test_users, test_org, test_units,
+        test_memberships,
     ):
         """Unit manager umgr1 should only see offerings where unit 1 participates."""
         from app.models.phase2 import (
@@ -397,7 +445,8 @@ class TestOfferingsIsolation:
         assert len(offerings) == 0, "umgr1 should not see offering linked to unit 2"
     
     def test_unit_manager_can_see_own_units_offerings(
-        self, client: TestClient, db_session: Session, test_users, test_org, test_units
+        self, client: TestClient, db_session: Session, test_users, test_org, test_units,
+        test_memberships,
     ):
         """Unit manager umgr1 should see offerings where unit 1 participates."""
         from app.models.phase2 import (
@@ -442,7 +491,8 @@ class TestOfferingsIsolation:
         assert offerings[0]["id"] == offering.id
     
     def test_admin_sees_all_offerings(
-        self, client: TestClient, db_session: Session, test_users, test_org, test_units
+        self, client: TestClient, db_session: Session, test_users, test_org, test_units,
+        test_memberships,
     ):
         """Admin should see all offerings regardless of unit participation."""
         from app.models.phase2 import (

@@ -657,6 +657,16 @@ def delete_resource_availability(
         raise HTTPException(status_code=403, detail="Resource does not belong to this organization")
     # Audit-safe soft-delete instead of physical removal.
     row.deleted_at = datetime.now(timezone.utc)
+    db.add(
+        DomainAuditEvent(
+            action="resource_availability_deleted",
+            organization_id=org_id,
+            actor_user_id=current_user.id,
+            subject_type="resource_availability",
+            subject_id=row.id,
+            detail={"resource_id": res.id},
+        )
+    )
     db.commit()
     return None
 

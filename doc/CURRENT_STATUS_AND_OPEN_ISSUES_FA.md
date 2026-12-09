@@ -63,8 +63,9 @@
 | بدون DB: test_regressions (14/14) | ✅ |
 | بدون DB: test_cors (23/23) | ✅ |
 | **مجموع بدون DB** | **✅ 46/46** |
-| با DB: ۱۰ فایل تست (auth, phase2-4, RBAC, export) | ❌ اجرا نشده — DB access blocked |
-| Migrations اجرا روی DB واقعی | ❌ نیاز به DB admin |
+| با DB: ۱۰ فایل تست (auth, phase2-4, RBAC, export, access) | ✅ **اجرا شده (153/153)** روی DB تست ایزوله (5434) |
+| کل suite | ✅ **199/199** |
+| Migrations اجرا روی DB واقعی | ✅ اجرا شده روی DB تست ایزوله (head=0015) |
 | smoke test روی سرور | ❌ نیاز به deploy |
 
 ---
@@ -81,9 +82,10 @@ Target: localhost:5434/barnamehsaz_novin_test
 psql -U barnamehsaz -h localhost -p 5434 -d barnamehsaz_novin_test
 # در صورت failure → pg_hba.conf را بررسی کنید
 ```
+> **به‌روزرسانی:** دسترسی به **DB تست ایزوله** (`localhost:5434/barnamehsaz_novin_test` روی کانتینر `barnamehsaz-postgres-test` / volume مستقل `project_postgres_test_data`) برقرار و تمام تست‌های DB (153/153) روی آن اجرا شده‌اند. این blocker هنوز برای **DB dev** (`5433`) در حالت مسدود باقی است.
 
 ### ۴.۲ Migrations
-- **وضعیت:** نهاده، اجرا نشده
+- **وضعیت:** روی DB تست ایزوله اجرا شده (`alembic upgrade head` → `0015 (head)`)؛ روی DB dev/production هنوز اجرا نشده
 - آخرین migration: `0015_add_soft_delete_to_resources.py`
 - **دستور اجرا:** `APP_ENV=test DB_PORT=5434 alembic upgrade head`
 

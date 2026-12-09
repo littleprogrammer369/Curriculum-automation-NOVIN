@@ -91,22 +91,23 @@ npm run build
 
 | تست | فایل | وضعیت |
 |------|------|-------|
-| Auth endpoints | `test_auth_api.py` | نوشته شده — ❌ اجرا نشده (DB) |
-| Phase2 CRUD | `test_phase2_api.py` | نوشته شده — ❌ اجرا نشده (DB) |
-| Phase2 access | `test_phase2_access_control.py` | نوشته شده — ❌ اجرا نشده (DB) |
-| Phase3 submissions | `test_phase3_api.py` | نوشته شده — ❌ اجرا نشده (DB) |
-| Phase4 solver/publish | `test_phase4_api.py` (12 test) | نوشته شده — ❌ اجرا نشده (DB) |
-| RBAC | `test_rbac.py`, `test_rbac_real.py` | نوشته شده — ❌ اجرا نشده (DB) |
-| Export xlsx/pdf | `test_export.py` | نوشته شده — ❌ اجرا نشده (DB) |
-| Access control | `test_access_control.py` | نوشته شده — ❌ اجرا نشده (DB) |
-| Session utilities | `test_session_utils.py` | نوشته شده — ❌ اجرا نشده (DB) |
+| Auth endpoints | `test_auth_api.py` | ✅ **اجرا شده** (26/26) |
+| Phase2 CRUD | `test_phase2_api.py` | ✅ **اجرا شده** (42/42) |
+| Phase2 access | `test_phase2_access_control.py` | ✅ **اجرا شده** (14/14) |
+| Phase3 submissions | `test_phase3_api.py` | ✅ **اجرا شده** (23/23) |
+| Phase4 solver/publish | `test_phase4_api.py` | ✅ **اجرا شده** (12/12) |
+| RBAC | `test_rbac.py`, `test_rbac_real.py` | ✅ **اجرا شده** (7/7 + 12/12) |
+| Export xlsx/pdf | `test_export.py` | ✅ **اجرا شده** (6/6) |
+| Access control | `test_access_control.py` | ✅ **اجرا شده** (6/6) |
+| Session utilities | `test_session_utils.py` | ✅ **اجرا شده** (5/5) |
 | Seed guard | `test_seed_guard.py` | ✅ **اجرا شده** (3/3) |
 | Password hashing | `test_password_utils.py` | ✅ **اجرا شده** (6/6) |
 | Regressions (volume, prefix, imports, prod-safety) | `test_regressions.py` | ✅ **اجرا شده** (14/14) |
 | CORS (origin parser/kwargs/guard/middleware) | `test_cors.py` | ✅ **اجرا شده** (23/23) |
 
 **مجموع اجرا شده:** 46/46 بدون DB (6 + 3 + 14 + 23)
-**مجموع نیازمند DB:** ۱۰ فایل تست (اجرا نشده)
+**مجموع با DB (10 فایل):** ✅ 153/153 روی DB تست ایزوله `localhost:5434/barnamehsaz_novin_test`
+**کل suite:** ✅ **199/199** (اجرا دوبارَه پیاپی، پایدار)
 
 > **دقت:** فایل `test_phase4_api.py.new` در این مخزن عمومی وجود ندارد و track نشده است؛ به‌هیچ‌وجه نباید به آن اضافه شود. تست `infeasible_missing_room` در فایل اصلی `test_phase4_api.py` گنجانده شده و نسخهٔ قدیمی که خارج از این مخزن نگهداری می‌شود، باید دست‌نخورده بماند.
 

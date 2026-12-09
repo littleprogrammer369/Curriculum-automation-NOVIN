@@ -135,7 +135,7 @@ class TestSoftDeletePlanningCycles:
                           headers=_auth_headers(mgr["access_token"]))
         assert r.status_code == 403, r.text
 
-    def test_own_cycle_accessible_by_responsible_unit_manager(self, client, db_session):
+    def test_responsible_unit_manager_cannot_delete_own_cycle(self, client, db_session):
         admin = _login_admin(client)
         mgr = _login_user(client, DEMO_MGR, DEMO_PASSWORD)
         cycle = _create_cycle(client, admin["access_token"], name="Own")
@@ -148,15 +148,17 @@ class TestSoftDeletePlanningCycles:
         )
         mg_user_id = mg_mem.user_id
         db_session.execute(
-            text("INSERT INTO cycle_units (cycle_id, unit_id, responsible_user_id)"
-                 " VALUES (:ci, :ui, :uid)"),
+            text("INSERT INTO cycle_units (cycle_id, unit_id, responsible_user_id, created_at)"
+                 " VALUES (:ci, :ui, :uid, NOW())"),
             {"ci": cycle["id"], "ui": unit["id"], "uid": mg_user_id},
         )
         db_session.commit()
         r = client.delete(f"/api/v1/phase2/planning-cycles/{cycle['id']}",
                           headers=_auth_headers(mgr["access_token"]))
-        assert r.status_code == 204, r.text
-        assert db_session.get(PlanningCycle, cycle["id"]).deleted_at is not None
+        # Cycle deletion is admin-only: even the responsible unit manager is
+        # rejected with 403 and the cycle stays intact (endpoint stays closed).
+        assert r.status_code == 403, r.text
+        assert db_session.get(PlanningCycle, cycle["id"]).deleted_at is None
 
 
 class TestResourceAvailabilitySoftDelete:
@@ -207,7 +209,9 @@ class TestAuditEvents:
             .one()
         )
         assert event.action == "planning_cycle_deleted"
-        assert event.detail == {"name": "Audited", "term": None}
+        # _create_cycle always posts term="Spring 2027", so the audited
+        # detail must reflect that term (not None).
+        assert event.detail == {"name": "Audited", "term": "Spring 2027"}
 
     def test_resource_availability_delete_records_audit_event(self, client, db_session):
         admin = _login_admin(client)

@@ -64,6 +64,47 @@ def db_session():
 @pytest.fixture(scope="module")
 def test_data(db_session):
     """Create test org, users, and units."""
+    # Wipe residual test data first so this module fixture is idempotent
+    # across repeated suite runs (child rows before parents, FK-safe).
+    from app.models.base import RefreshSession, AuditEvent
+    from app.models.phase2 import (
+        MeetingRequirement, OfferingCohort, OfferingUnit, CourseOffering,
+        Course, CycleCohort, Cohort, ResourceCommitment, ResourceAvailability,
+        Resource,
+    )
+    from app.models.phase3 import (
+        SubmissionRevision, SubmissionComment, WizardDraft,
+        SharedOfferingApproval, DomainAuditEvent,
+    )
+    from app.models.phase4 import SolverRun, SolverAssignment, OfferingCorrection
+    db_session.query(SolverAssignment).delete()
+    db_session.query(OfferingCorrection).delete()
+    db_session.query(SolverRun).delete()
+    db_session.query(DomainAuditEvent).delete()
+    db_session.query(SharedOfferingApproval).delete()
+    db_session.query(WizardDraft).delete()
+    db_session.query(SubmissionComment).delete()
+    db_session.query(SubmissionRevision).delete()
+    db_session.query(Submission).delete()
+    db_session.query(MeetingRequirement).delete()
+    db_session.query(OfferingCohort).delete()
+    db_session.query(OfferingUnit).delete()
+    db_session.query(CourseOffering).delete()
+    db_session.query(Course).delete()
+    db_session.query(CycleCohort).delete()
+    db_session.query(Cohort).delete()
+    db_session.query(ResourceCommitment).delete()
+    db_session.query(ResourceAvailability).delete()
+    db_session.query(Resource).delete()
+    db_session.query(CycleUnit).delete()
+    db_session.query(PlanningCycle).delete()
+    db_session.query(Membership).delete()
+    db_session.query(Unit).delete()
+    db_session.query(RefreshSession).delete()
+    db_session.query(AuditEvent).delete()
+    db_session.query(User).delete()
+    db_session.query(Organization).delete()
+    db_session.commit()
     org = Organization(name="Test Org", slug="test-org")
     db_session.add(org)
     db_session.flush()
