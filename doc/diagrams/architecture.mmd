@@ -1,0 +1,17 @@
+flowchart TB
+  subgraph Client
+    FE["Frontend React 18 + Vite<br/>(base: /barnamehsaz/, BrowserRouter basename)"]
+  end
+  FE -- "HTTP REST JSON<br/>/api/v1 (same-origin)" --> GW
+  subgraph Backend["Backend FastAPI (Python)"]
+    GW["routers: auth / phase2 / phase3 / phase4 / export"]
+    SVC["services: preflight, solver (OR-Tools CP-SAT), stale, export xlsx/pdf"]
+    ORM["SQLAlchemy ORM<br/>models: base, phase2, phase3, phase4"]
+    CORE["core: rbac, jwt_utils, password_utils, cors, config"]
+  end
+  GW --> SVC
+  GW --> ORM
+  GW --> CORE
+  ORM -- "TCP 5433 (dev)" --> PG[(PostgreSQL 16<br/>barnamehsaz_novin_dev)]
+  NOTE["auth: Bearer JWT (in-memory),<br/>CORS same-origin, credentials=false"]:::note
+  classDef note fill:#f5f5f5,stroke:#999,stroke-dasharray:4 4

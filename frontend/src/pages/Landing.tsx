@@ -1,11 +1,21 @@
 /** Public landing page (pre-login). 03: «صفحهٔ landing / login». */
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { Logo } from "../components/logo";
+import { Loading } from "../components/ui";
 import { useAuth } from "../lib/auth";
 
 export function Landing() {
   const auth = useAuth();
-  if (auth.accessToken) return null; // handled by route redirect
+  // Logged-in users must not see the landing page: go straight to the
+  // dashboard instead of leaving a blank page on the "/" route.
+  if (auth.accessToken) return <Navigate to="/dashboard" replace />;
+  if (!auth.ready) {
+    return (
+      <div style={{ minHeight: "100vh" }} className="auth-shell">
+        <div className="auth-form-side"><Loading /></div>
+      </div>
+    );
+  }
 
   return (
     <div style={{ minHeight: "100vh" }} className="auth-shell">

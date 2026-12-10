@@ -31,6 +31,7 @@ if _BACKEND_DIR not in sys.path:
 from app.core.config import get_settings
 from app.database import SessionLocal
 from app.models.base import Organization, User, Membership
+from app.models.phase2 import Unit
 from app.core.password_utils import hash_password
 
 settings = get_settings()
@@ -64,6 +65,7 @@ def seed_demo_accounts():
             ('employee04@demo.example', 'کارمند شماره ۴', 'unit_manager', True),
             ('employee05@demo.example', 'کارمند شماره ۵', 'unit_manager', True),
         ]
+        unit_index = 0
 
         for email, name, role, must_change in accounts:
             user = User(
@@ -77,10 +79,21 @@ def seed_demo_accounts():
             db.add(user)
             db.flush()
 
+            # migration 0014: unit_manager memberships must bind a real unit
+            # (check constraint ck_memberships_unit_role_consistency).
+            unit_id = None
+            if role == 'unit_manager':
+                unit_index += 1
+                unit = Unit(name=f'Unit {unit_index}', organization_id=org_id)
+                db.add(unit)
+                db.flush()
+                unit_id = unit.id
+
             membership = Membership(
                 user_id=user.id,
                 organization_id=org_id,
-                role=role
+                role=role,
+                unit_id=unit_id
             )
             db.add(membership)
             print(f'Created: {email} ({role}, must_change={must_change})')

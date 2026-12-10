@@ -1,0 +1,15 @@
+flowchart LR
+  A["1. ایجاد چرخه<br/>planning_cycles"] --> B["2. اتصال واحد‌ها + مسئول<br/>cycle_units"]
+  B --> C["3. منابع / اتاق و استاد<br/>resources"]
+  C --> D["4. پنجرهٔ دسترسی<br/>resource_availability"]
+  D --> E["5. ارائه‌های درس<br/>course_offerings + offering_units/cohorts + meeting_requirements"]
+  E --> F["6. تأیید دستگاه مشترک<br/>shared_offering_approvals (همهٔ واحد‌های دخیل)"]
+  F --> G["7. ارسال درخواست (ویزارد + پیش‌نویس)<br/>submissions"]
+  G --> H{"8. Preflight<br/>موانع/قوانین سخت"}
+  H -- "موجود" --> G
+  H -- "آزاد" --> I["9. Solver (CP-SAT) → feasible/infeasible<br/>solver_runs + solver_assignments"]
+  I --> J["10. Publish نسخه‌بندی‌شده<br/>published_schedules"]
+  J --> K["11. Export xlsx/pdf"]
+  L["اصلاح دستی (offering_corrections) → staling اجرای‌های منتشرشده"]:::note
+  L -.-> I
+  classDef note fill:#fff3e0,stroke:#e65100,stroke-dasharray:4 4

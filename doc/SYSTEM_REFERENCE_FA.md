@@ -318,8 +318,8 @@ tests/test_phase2_access_control.py::TestDuplicateSubmissionLock::test_placehold
 |---|---|---|
 | organizations | سازمان‌ها | — |
 | users | کاربران | — |
-| memberships | عضویت user × org + role (admin/unit_manager) | organization_id, user_id |
-| planning_cycles | چرخه‌های برنامه‌ريزی | organization_id |
+| memberships | عضویت user × org + role (admin/unit_manager) | organization_id, user_id, `unit_id` (0014: برای `unit_manager` الزامی و با قید چک) |
+| planning_cycles | چرخه‌های برنامه‌ريزی (0013: `deleted_at` soft-delete) | organization_id |
 | units | واحدهای سازمانی | — |
 | courses | دوره‌های آموزشی | — |
 | cohorts | cohorts دانشجویی | unit_id |
@@ -327,8 +327,8 @@ tests/test_phase2_access_control.py::TestDuplicateSubmissionLock::test_placehold
 | offering_units | پیوند offering × unit | offering_id, unit_id |
 | offering_cohorts | پیوند offering × cohort با enrollment | offering_id, cohort_id |
 | meeting_requirements | الزامات جلسهٔ ارائه | offering_id |
-| resources | منابع (room/equipment/...) | — |
-| resource_availability | پنجره‌های دسترسی منابع | resource_id, cycle_id |
+| resources | منابع (room/equipment/...) (0015: `deleted_at` soft-delete) | — |
+| resource_availability | پنجره‌های دسترسی منابع (0015: `deleted_at` soft-delete) | resource_id, cycle_id |
 | resource_commitments | تعهدات زمان‌بندی‌شده روی منابع | resource_id |
 | cycle_units | پیوند چرخه × واحد + responsible_user | cycle_id, unit_id |
 | cycle_cohorts | پیوند چرخه × cohort | cycle_id, cohort_id |
@@ -356,7 +356,10 @@ tests/test_phase2_access_control.py::TestDuplicateSubmissionLock::test_placehold
 - backend/app/models/phase3.py (tables lines 53-255)  
 - backend/app/models/phase4.py (tables lines 52-286)  
 - backend/app/models/base.py (users/memberships/organizations)  
-- backend/alembic/versions/0001.py تا 0013.py  
+- backend/alembic/versions/0001.py تا 0015.py
+- فهرست کامل و تطبیق‌شدهٔ جداول با مدل‌ها: `doc/DATA_MODEL_AND_WORKFLOWS_FA.md`
+- دیاگرام معماری لایه‌ها: `doc/SYSTEM_ARCHITECTURE_FA.md`
+- دیاگرام‌های قابل‌نمایش (معماری، گردش‌کار، مدل داده Mermaid): `doc/diagrams/DIAGRAMS_FA.md`
 
 ---
 

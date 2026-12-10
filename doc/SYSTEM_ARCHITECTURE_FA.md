@@ -4,6 +4,11 @@
 **تاریخ:** ۱۴۰۵/۰۸/۲۰ (2026-11-11)  
 **منبع:** خوانده‌شده از کد سورس
 
+**پیوند اسناد مرتبط:**
+- مدل داده و گردش‌کار (فهرست کامل جداول + workflow): `doc/DATA_MODEL_AND_WORKFLOWS_FA.md`
+- مرجع اسکیمای DB و جداول (بخش ۸): `doc/SYSTEM_REFERENCE_FA.md`
+- دیاگرام‌های قابل‌نمایش (Mermaid): `doc/diagrams/DIAGRAMS_FA.md` (architecture.mmd + workflow.mmd)
+
 ---
 
 ## ۱) نمای کلی

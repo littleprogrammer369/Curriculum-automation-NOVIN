@@ -3,6 +3,7 @@
  * All protected pages render inside this layout.
  */
 import { Link, useLocation, useNavigate, Navigate } from "react-router-dom";
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { useAuth, useRequireAuth } from "../lib/auth";
 import { Logo, Icon } from "../components/logo";
@@ -31,6 +32,20 @@ export function AppShell({ title, children }: { title?: string; children: ReactN
   const auth = useAuth();
   const nav = useNavigate();
   const loc = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  // Close the mobile menu with the Escape key.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
+
+  // Close the mobile menu whenever a route is chosen (link or logout).
+  const closeMenu = () => setMenuOpen(false);
 
   // If not authenticated yet, redirect to login.
   if (!auth.accessToken) {
@@ -49,7 +64,11 @@ export function AppShell({ title, children }: { title?: string; children: ReactN
 
   return (
     <div className="shell">
-      <aside className="shell-nav" aria-label="ناوبری اصلی">
+      <aside
+        id="shell-nav"
+        className={`shell-nav ${menuOpen ? "is-open" : ""}`}
+        aria-label="ناوبری اصلی"
+      >
         <div className="brand">
           <Logo size={36} />
           <div>
@@ -65,6 +84,7 @@ export function AppShell({ title, children }: { title?: string; children: ReactN
               key={n.to}
               to={n.to}
               className={`nav-link ${active(n.to) ? "is-active" : ""}`}
+              onClick={closeMenu}
             >
               <Icon name={n.icon} size={18} />
               {n.label}
@@ -76,6 +96,7 @@ export function AppShell({ title, children }: { title?: string; children: ReactN
         <button
           className="nav-link"
           onClick={async () => {
+            closeMenu();
             await auth.logout();
             nav("/login");
           }}
@@ -86,8 +107,22 @@ export function AppShell({ title, children }: { title?: string; children: ReactN
         </button>
       </aside>
 
+      {menuOpen && (
+        <div className="shell-backdrop" onClick={closeMenu} aria-hidden="true" />
+      )}
+
       <div className="shell-main">
         <header className="shell-top">
+          <button
+            type="button"
+            className="menu-btn"
+            aria-expanded={menuOpen}
+            aria-controls="shell-nav"
+            aria-label={menuOpen ? "بستن منو" : "باز کردن منو"}
+            onClick={() => setMenuOpen((o) => !o)}
+          >
+            ☰
+          </button>
           <div className="crumb">{title ?? "پنل"}</div>
           <div className="user-chip">
             <span className="avatar">{initials}</span>

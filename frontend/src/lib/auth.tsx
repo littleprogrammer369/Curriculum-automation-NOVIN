@@ -21,7 +21,9 @@ export interface AuthContextValue {
   role: "admin" | "unit_manager" | null;
 }
 
-const AuthContext = createContext<AuthContextValue | null>(null);
+// Exported so tests can provide a fake AuthContextValue without the provider's
+// network calls (behavior unchanged for consumers).
+export const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [accessToken, setAccessToken] = useState<string | null>(null);

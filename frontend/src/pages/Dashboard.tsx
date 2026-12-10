@@ -28,6 +28,21 @@ export function Dashboard() {
     needsChanges: submissions.filter((s) => s.status === "needs_changes").length,
   };
 
+  const isAdmin = auth.role === "admin";
+
+  // Role-aware CTA: creating/archiving cycles is admin-only (backend-enforced);
+  // unit managers only get the "view cycles" action.
+  const cta = isAdmin ? (
+    <Link to="/cycles" className="btn btn--teal">ایجاد چرخه</Link>
+  ) : (
+    <Link to="/cycles" className="btn">مشاهدهٔ چرخه‌ها</Link>
+  );
+  const emptyAction = isAdmin ? (
+    <Link to="/cycles" className="btn btn--teal btn--sm">ایجاد چرخه</Link>
+  ) : (
+    <Link to="/cycles" className="btn btn--sm">مشاهدهٔ چرخه‌ها</Link>
+  );
+
   return (
     <AppShell title="داشبورد">
       <div className="row row-between mb-0">
@@ -35,7 +50,7 @@ export function Dashboard() {
           <h1 style={{ margin: 0 }}>{auth.role === "admin" ? "پنل مدیر کل" : "پنل مدیر واحد"}</h1>
           <p className="muted small">خلاصهٔ وضعیت برنامه‌ریزی و اجرا</p>
         </div>
-        <Link to="/cycles" className="btn btn--teal">ایجاد چرخه</Link>
+        {cta}
       </div>
 
       <div className="grid grid-4 mt-2">
@@ -50,7 +65,7 @@ export function Dashboard() {
       <div className="grid grid-2 mt-2">
         <Card title="چرخه‌های برنامه‌ریزی">
           {cyclesQ.loading ? <Loading /> :
-            cycles.length === 0 ? <EmptyState title="چرخه‌ای ایجاد نشده است" action={<Link to="/cycles" className="btn btn--teal btn--sm">ایجاد چرخه</Link>} /> :
+            cycles.length === 0 ? <EmptyState title="چرخه‌ای ایجاد نشده است" action={emptyAction} /> :
             (
               <div className="table-wrap">
                 <table className="data">
