@@ -6,7 +6,8 @@ import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { AppShell } from "../layouts/AppShell";
 import { Cycles } from "../lib/client";
-import { useQuery } from "../lib/useQuery";
+import { useQuery, detailMessage } from "../lib/useQuery";
+import { api, ApiError } from "../lib/api";
 import { Card, Loading, ErrorState, Alert } from "../components/ui";
 
 export function CycleEditPage() {
@@ -44,28 +45,19 @@ export function CycleEditPage() {
     setSuccess(false);
     
     try {
-      const response = await fetch(`/api/v1/phase2/cycles/${id}`, {
+      await api(`/phase2/cycles/${id}`, {
         method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${localStorage.getItem("access_token")}`,
-        },
-        body: JSON.stringify({
+        body: {
           name,
           term: term || null,
           start_date: startDate ? new Date(startDate).toISOString() : null,
-        }),
+        },
       });
-
-      if (!response.ok) {
-        const data = await response.json();
-        throw new Error(data.detail || `HTTP ${response.status}`);
-      }
 
       setSuccess(true);
       setTimeout(() => navigate(`/cycles/${id}`), 1500);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "خطای نامشخص");
+      setError(err instanceof ApiError ? detailMessage(err) : err instanceof Error ? err.message : "خطای نامشخص");
     } finally {
       setLoading(false);
     }
@@ -80,21 +72,11 @@ export function CycleEditPage() {
     setError(null);
 
     try {
-      const response = await fetch(`/api/v1/phase2/cycles/${id}/archive`, {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${localStorage.getItem("access_token")}`,
-        },
-      });
-
-      if (!response.ok) {
-        const data = await response.json();
-        throw new Error(data.detail || `HTTP ${response.status}`);
-      }
+      await api(`/phase2/cycles/${id}/archive`, { method: "POST" });
 
       navigate("/cycles");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "خطای نامشخص");
+      setError(err instanceof ApiError ? detailMessage(err) : err instanceof Error ? err.message : "خطای نامشخص");
     } finally {
       setLoading(false);
     }

@@ -7,7 +7,8 @@ import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { AppShell } from "../layouts/AppShell";
 import { Offerings, Resources } from "../lib/client";
-import { useQuery } from "../lib/useQuery";
+import { useQuery, detailMessage } from "../lib/useQuery";
+import { api, ApiError } from "../lib/api";
 import { Card, Loading, ErrorState, Alert } from "../components/ui";
 
 export function OfferingResourceSelection() {
@@ -38,24 +39,17 @@ export function OfferingResourceSelection() {
     setLoading(true);
     setError(null);
     try {
-      await fetch(`/api/v1/phase2/offerings/${offId}/units/${uId}/resources`, {
+      await api(`/phase2/offerings/${offId}/units/${uId}/resources`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${localStorage.getItem("access_token")}`,
-        },
-        body: JSON.stringify({
+        body: {
           room_resource_id: selectedRoom,
           instructor_resource_id: selectedInstructor,
-        }),
-      }).then(r => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        return r.json();
+        },
       });
-      
+
       navigate(`/offerings/${offId}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "خطای نامشخص");
+      setError(err instanceof ApiError ? detailMessage(err) : err instanceof Error ? err.message : "خطای نامشخص");
     } finally {
       setLoading(false);
     }

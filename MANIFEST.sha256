@@ -69,7 +69,7 @@ b05c42cd16191905aede571b67c7ea5cbb78d0c9510629084ac63f2a772e7210  ./backend/test
 9158ba1156a51cd516b920c020a720cd5456914dbec4aa8f5dc72849355f96cc  ./doc/CLEANUP_MANIFEST.md
 939a70744450869d7ba518c0e7ace68e3b11a2d318d85cd7a3e47d1211d62ffa  ./doc/CURRENT_STATUS_AND_OPEN_ISSUES_FA.md
 ad4c794b0bbcdb51797f4b5f63308e94df8af2ffdf6a20fa95dcb7199760fa1e  ./doc/DATA_MODEL_AND_WORKFLOWS_FA.md
-7ff67720041c3d28588db68b6a78226d4de7cd41699f990c80e83d40f49f6957  ./doc/DEPLOY_UBUNTU24_APACHE_POSTGRES_FA.md
+ea0c141b75f2872a4b09934574de1d3f6939ab0bf7a9bf4bd371c290071749cc  ./doc/DEPLOY_UBUNTU24_APACHE_POSTGRES_FA.md
 6c01faea952f2b058498fbafdcf80cbff50b6351c4323a4c29f69dc38442d1b5  ./doc/HANDOFF_README_FA.md
 5e0fb4c773a748e0f1d0087f3473a565f855459c489065f077c39f232a7cf25e  ./doc/ROADMAP_FA.md
 da1d3fa34da1e8482c35281f58ea0b2db977ddb0f92978c86d851e5ac1c0e8c8  ./doc/SYSTEM_ARCHITECTURE_FA.md
@@ -82,6 +82,7 @@ fa02b629087f3c7461e02032e17adf6e1857dc260207f39ba1197424e9a9de62  ./doc/USER_GUI
 a49e9b59df02e872d03abf1103d7626d05c33bcccb3df25f1a340a464b5195cd  ./doc/diagrams/workflow.mmd
 05e25f8b6036049d9ec956e187af6f7a73cdadf57c8f917a14cc72f234f60805  ./docker-compose.yml
 a56e6705281fe1b8e291127afb5aa71d77f4ff76d0dca1fa264a88a3eadc4ec2  ./frontend/.env.example
+7e17f6044da3d623dd5ca61651a5bba4897c78f10a4d6737e8463b56aa06e06e  ./frontend/.env.production.example
 6fb106456ab12c492fc8d2cf29ef159db0ff5c7d295042b5fde47115e8fd2dd2  ./frontend/.gitignore
 7c42112a42462dec275a66e2a0cdf49785e374be3065d6ea9aa02b1d88682283  ./frontend/README.md
 2a052a989f2bbe833e5cb114189497b2dffe9877d2cf6b1fad2931ce67eb4053  ./frontend/index.html
@@ -101,11 +102,11 @@ aa778a00d81aeac91d46969b4c7630a4bcef86c2b6e6e80d229baf0495079c5a  ./frontend/src
 70029f67c1cf8e53a9147ef1c97c0d7a611d3c69428c2dcb67a8fd3449762dc8  ./frontend/src/main.tsx
 fd01e1c36fb5dfc71c84342e52560f7ef18a3cb63d2502001fee845b3bc9d5e4  ./frontend/src/pages/Audit.tsx
 52cd7ffbbf7e0ea7adc0a91e4cfd63688d8fbc8e4443cb37dc7654f6c7e75355  ./frontend/src/pages/ChangePassword.tsx
-f33720e398d68e035f0e3e106a612cc3aa70ec2c1a4521844bcd68b9d941f274  ./frontend/src/pages/CycleEditPage.tsx
+fc364d31e23e1ad508ccb46b061025473363d7fd1633c1bc6a6b8d97f3c907b8  ./frontend/src/pages/CycleEditPage.tsx
 2bb4eb15d6cea63fbe0c37651379882ee30917b660b055c67c7cdef4954bf05a  ./frontend/src/pages/Dashboard.tsx
 8e1150d010cde0003422e9f7c67a261c64a6c20c480aa16f20287d7a65f012a4  ./frontend/src/pages/Landing.tsx
 e6a0767e8e2c03021bf1f1a19cc75c4aa06b396c188fdf5e25d43688907ed573  ./frontend/src/pages/Login.tsx
-e35321aa6ee4c61e2ab356b93aeb0395723931b5cf6bef246376a8e5ea092fda  ./frontend/src/pages/OfferingResourceSelection.tsx
+603e9d429eeb75f55dcfdfe2aa21dff19eb2550e38e8e698fdf91eb5efbccef5  ./frontend/src/pages/OfferingResourceSelection.tsx
 59dce7022d156dde29355340a6d91ed5e34550a0ca2ad99a9f3fe770c114b115  ./frontend/src/pages/Offerings.tsx
 5de403794d020cb7249299d6a53f60c747022fd72a4e80c9aa85010254728a0f  ./frontend/src/pages/PlanningCycleDetail.tsx
 08511bf67b5ac5db923ef2892c3c88fc3438d09183a42a3ea43f8bfb6d3c0575  ./frontend/src/pages/PlanningCycles.tsx
@@ -117,6 +118,7 @@ b1cb62ad384c168bedb47aa3e5efac802d4801c1d6d82ef0e8dd2be265427557  ./frontend/src
 555dea15b159f61e5174c45ad8b9170cfe8e1727191cb32b5c99fc15bf828037  ./frontend/src/pages/Submissions.tsx
 43dc712379f86a86ed52d5c04d7347b0ff11a18496fcaeda39720281e4b7ff95  ./frontend/src/styles/global.css
 0f14174b32763918830689ee18d6c9a8059cb0bfa74c1922af94a5bcd786da18  ./frontend/src/vite-env.d.ts
+dda8e4ee290ea255afeae99cda5a6d44c9f3760e361a2bfbb0609ecd1079d4ab  ./frontend/tests/api-unification.test.tsx
 70e0a5869cee51ac173ed1c3677d9d307ac2d460aa92de101c1fa56c8b7fba75  ./frontend/tests/appshell.test.tsx
 ba61bc0aef0452707b58818f24f7dd552a9820a1f4fef0fd203c4c075fb21877  ./frontend/tests/dashboard.test.tsx
 9f6d08927f62552a20a793bf5697a9d8c25116475c060d4ee19262c8196e0e51  ./frontend/tests/digits.test.ts

@@ -157,6 +157,12 @@ npm run build
 
 > Vite `base: '/barnamehsaz/'` است. assetها با پیش‌فصل `/barnamehsaz/assets/...` reference می‌شوند.
 
+### توضیح تنظیم build-time `VITE_API_BASE`
+
+> - **`VITE_API_BASE` هنگام build در bundle قرار می‌گیرد و runtime override نیست.** Vite متغیر `VITE_API_BASE` را در زمان `npm run build` در bundle ثابت (bake) می‌کند؛ تغییر مقدار آن در runtime، پیشوند API در bundle را عوض نمی‌کند.
+> - **نمونهٔ build:** `frontend/.env.production.example` فقط مرجعِ غیرمحرمانهٔ تنظیم build است. هنگام استقرار آن را به `frontend/.env.production` کپی کرده و `VITE_API_BASE=/barnamehsaz/api/v1` را وارد کنید؛ **`.env.production` واقعی در Git نگه‌داشته نمی‌شود** (خارج از Git می‌ماند).
+> - **مقدار dev و Vite proxy تغییر نمی‌کند:** تنظیمات پیش‌فرض dev (فایل `.env.example`) و Vite dev-proxy دست‌نخورده باقی می‌مانند؛ فقط مقدار build-time `VITE_API_BASE` افزوده شده است.
+
 ### Apache VirtualHost
 
 ```apache
