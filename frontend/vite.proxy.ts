@@ -5,17 +5,19 @@
 //
 // The SPA mounts at base /barnamehsaz/ and sends API calls like
 //   /barnamehsaz/api/v1/health
-// The proxy intercepts the /barnamehsaz/api prefix, strips the SPA mount
-// prefix (/barnamehsaz) via pathRewrite, and forwards the remainder to the
-// bare backend origin. This mirrors the Apache rule
-//     ProxyPass /barnamehsaz/api/v1/  http://<backend>:8000/api/v1/
-// WITHOUT repeating the path prefix in the target.
+// Vite's proxy (server.proxy / preview.proxy) matches the request against the
+// key below, then (Vite runtime) does:  req.url = opts.rewrite(req.url)  and
+// forwards req.url to target.  We use Vite's REAL `rewrite` option (not
+// http-proxy's pathRewrite, which Vite does NOT apply).  Stripping the SPA
+// mount prefix makes /barnamehsaz/api/v1/health reach the bare backend as
+// /api/v1/health.  Do NOT repeat the /api/v1 prefix in the target.
 export const API_PROXY_PREFIX = "/barnamehsaz/api";
 
 export interface ApiProxySpec {
   target: string;
   changeOrigin: boolean;
-  pathRewrite: (reqPath: string) => string;
+  /** Vite's real proxy option: rewrite the outgoing request path. */
+  rewrite?: (path: string) => string;
 }
 
 export function buildApiProxy(target: string): Record<string, ApiProxySpec> {
@@ -24,7 +26,7 @@ export function buildApiProxy(target: string): Record<string, ApiProxySpec> {
       target,
       changeOrigin: true,
       // /barnamehsaz/api/v1/health -> /api/v1/health  (strip SPA mount prefix)
-      pathRewrite: (reqPath: string) => reqPath.replace(/^\/barnamehsaz/, ""),
+      rewrite: (path: string) => path.replace(/^\/barnamehsaz/, ""),
     },
   };
 }

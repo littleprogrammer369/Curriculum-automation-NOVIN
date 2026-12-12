@@ -85,11 +85,20 @@ docker compose --env-file .env -f docker-compose.test.yml run --rm --entrypoint 
     python -m alembic upgrade head
 
 # ۵.۳) ساخت حساب admin با CLI تعاملیِ امن (پاسورد مخفی، بدون default)
-docker compose --env-file .env -f docker-compose.test.yml run -T --rm --entrypoint "" backend \
+#     --rm -it : ترمینال تعاملی (TTY) تا getpass ورودی را واقعاً مخفی کند.
+#     (از -T استفاده نکنید؛ برای پنهان‌سازی ورودی، TTY + stdin لازم است.)
+docker compose --env-file .env -f docker-compose.test.yml run --rm -it --entrypoint "" backend \
     python scripts/bootstrap_admin.py
 #   → APP_ENV باید ci باشد (دستور در container، APP_ENV=ci را می‌گیرد؛ در غیر این صورت CLI متوقف می‌شود).
-#   → email/نام/organization را می‌پرسد، سپس password را با getpass (مخفی) می‌گیرد.
-#   → Organization + User + Membership(role=admin) می‌سازد و commit می‌کند؛ secret را log نمی‌کند.
+#   → email/نام/organization را می‌پرسد، سپس password را با getpass از TTY می‌گیرد (در ترمینال عینک/echo ندارد).
+#   → Organization + User + Membership(role=admin) می‌سازد و commit می‌کند؛ مقادیر secret/گذرواژه را log نمی‌کند.
+
+# بررسیِ غیرتعاملیِ «echo/log نشدن گذرواژه» (بدون لمس DB واقعی، ورودی آزمایشی/غیرواقعی):
+#   - CLI مقدار گذرواژه را هرگز print/log نمی‌کند (فقط email و شناسه‌ها چاپ می‌شوند).
+#   - در CI/غیرتعاملی:  ... run --rm --entrypoint "" backend python scripts/bootstrap_admin.py
+#     با خط‌ورودی پیش‌ساخته؛ اگر ورودی غیرتطبیقی باشد CLI متوقف می‌شود (fail-closed).
+#   - تستِ واحدِ mock: backend/tests/test_bootstrap_admin.py::test_password_is_never_printed_on_success
+#     (استاندارد‌سازی‌شده، بدون DB؛ در محیط ایزوله اجرا می‌شود).
 
 # ۵.۴) حالا stack کامل
 docker compose --env-file .env -f docker-compose.test.yml up -d
