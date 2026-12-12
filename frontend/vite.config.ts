@@ -1,15 +1,20 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "node:path";
+import { buildApiProxy } from "./vite.proxy";
 
-// Vite dev-server proxy: browser calls the same-origin /api/v1 prefix and
-// Vite forwards to the backend URL configured via env. This keeps the browser
-// code free of hardcoded hostnames (09 / Phase 5 constraint).
+// --- Proxy (Phase 10.2 hotfix) ---
+// The SPA mounts at base /barnamehsaz/ and sends API calls like
+//   /barnamehsaz/api/v1/health
+// buildApiProxy() intercepts /barnamehsaz/api , strips the SPA mount prefix
+// (/barnamehsaz) via pathRewrite, and forwards the remainder to the BARE
+// backend origin. Set VITE_API_TARGET to the bare origin (e.g. http://backend:8000);
+// do NOT append /api/v1 to the target, or the prefix would be doubled.
 const apiTarget = process.env.VITE_API_TARGET ?? "http://127.0.0.1:8000";
-const apiPrefix = process.env.VITE_API_PREFIX ?? "/api/v1";
+const apiProxy = buildApiProxy(apiTarget);
 
 export default defineConfig({
-  base: '/barnamehsaz/',
+  base: "/barnamehsaz/",
   plugins: [react()],
   resolve: {
     alias: {
@@ -18,22 +23,12 @@ export default defineConfig({
   },
   server: {
     port: 5173,
-    proxy: {
-      [apiPrefix]: {
-        target: apiTarget,
-        changeOrigin: true,
-        // strip nothing: backend already serves under the same prefix
-      },
-    },
+    // /barnamehsaz/api/v1/health -> (rewrite) /api/v1/health -> http://<target>/api/v1/health
+    proxy: apiProxy,
   },
   preview: {
     port: 4173,
-    proxy: {
-      [apiPrefix]: {
-        target: apiTarget,
-        changeOrigin: true,
-      },
-    },
+    proxy: apiProxy,
   },
   build: {
     outDir: "dist",

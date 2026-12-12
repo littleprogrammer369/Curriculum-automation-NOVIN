@@ -4,25 +4,43 @@
 Creates an Organization (if none with the chosen slug exists), a User with a
 hashed password, and a Membership with role='admin' (unit_id NULL). The
 password is read via getpass (never echoed to the terminal or shell history)
-and there is NO default password. Secrets are never printed to the log.
+and there is NO default password. The secret is never printed to the log.
 
-Usage (from the backend/ directory, with a reachable DB and a .env file):
-    cd backend
-    python scripts/bootstrap_admin.py
+Usage (from the backend/ directory, with a reachable DB):
+    APP_ENV=ci python scripts/bootstrap_admin.py
 
-GUARD: Refuses to run when APP_ENV is 'production' or 'prod'.
-This is a manual, one-off bootstrap for a fresh database.
+ENV GUARD (fail-closed, Phase 10.2 hotfix): the CLI refuses to run unless
+APP_ENV is explicitly set to a known TEST environment. An empty or
+unknown APP_ENV stops the CLI. Only the test-stack value 'ci' is accepted
+(the test VM backend runs with APP_ENV=ci, which also suppresses the
+demo-account seed so the DB stays fresh & empty).
 """
 import os
 import sys
 import getpass
 
-# --- Production guard (fail-closed) ---
-_app_env = os.environ.get("APP_ENV", "development")
-if _app_env in ("production", "prod"):
-    print("FATAL: bootstrap_admin.py refuses to run in APP_ENV=production/prod.")
-    print("Run it against a local 'development' or 'test' database instead.")
-    sys.exit(1)
+# The only APP_ENV value this bootstrap is allowed to run under (test stack).
+ALLOWED_APP_ENVS = ("ci",)
+
+
+def require_allowed_env(app_env: str) -> None:
+    """Stop if APP_ENV is empty/undefined or not explicitly allowed.
+
+    Raises SystemExit (non-zero) on any violation. Kept as a small pure
+    function (reads the value passed in) so it can be unit-tested without a
+    live process environment or a database.
+    """
+    if not app_env:
+        raise SystemExit(
+            "FATAL: APP_ENV is empty/undefined; refusing to run bootstrap_admin.py. "
+            "Set APP_ENV to an explicitly-allowed test environment."
+        )
+    if app_env not in ALLOWED_APP_ENVS:
+        raise SystemExit(
+            f"FATAL: APP_ENV={app_env!r} is not an explicitly-allowed test environment "
+            f"(allowed: {', '.join(ALLOWED_APP_ENVS)}). Refusing to run."
+        )
+
 
 # Ensure the backend/ directory is on sys.path so `app.*` imports resolve.
 _BACKEND_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -96,6 +114,7 @@ def main():
     try:
         res = bootstrap(db, email, full_name, password, org_name, org_slug)
         db.commit()
+        # Only the email and ids are printed; the password/secret is NEVER logged.
         print(f"Created admin {email!r} (user id={res['user_id']}) in organization id={res['org_id']}.")
         print("The password was not stored in this log. Store it in a secrets manager.")
         return 0
@@ -108,4 +127,6 @@ def main():
 
 
 if __name__ == "__main__":
+    # Fail-closed: stop unless APP_ENV is explicitly set to an allowed test env.
+    require_allowed_env(os.environ.get("APP_ENV", ""))
     sys.exit(main())

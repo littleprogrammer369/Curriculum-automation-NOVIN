@@ -1,16 +1,24 @@
 version: "3.8"
 
 # Test VM stack: fresh empty PostgreSQL + backend + frontend reverse proxy.
-# - DB is a brand-new volume, NO seed / demo data / default account. The
-#   backend runs with APP_ENV=ci: 'ci' is not in (development,test), so the
-#   demo-account seed at startup is skipped; it is not in (production,prod),
-#   so the fail-closed production check is also not triggered. The tester
-#   creates the single admin via the interactive bootstrap CLI.
-# - API prefix routing mirrors the Apache rule from the Ubuntu guide:
-#     ProxyPass /barnamehsaz/api/v1/  http://<backend>:8000/api/v1/
-#   The SPA is built with VITE_API_BASE=/barnamehsaz/api/v1; the Vite preview
-#   proxy intercepts that prefix, strips it (pathRewrite), and forwards the
-#   remainder to the backend's /api/v1 base.
+#
+# Secrets are NOT hardcoded. Compose interpolates two REQUIRED variables from
+# a local, gitignored root `.env` (see .gitignore line 19). Provide:
+#     POSTGRES_PASSWORD=<generated, e.g. openssl rand -hex 12>
+#     SECRET_KEY=<generated, e.g. openssl rand -hex 32>
+# Then run with:  docker compose --env-file .env -f docker-compose.test.yml ...
+# If either variable is missing, Compose FAILS (the vars have no default), so
+# this stack can never start with a baked-in credential. Do NOT commit .env.
+#
+# - DB is a brand-new named volume, NO seed / demo data / default account. The
+#   backend runs with APP_ENV=ci: not in (development,test) so the demo-account
+#   seed at startup is skipped; not in (production,prod) so the fail-closed
+#   production check is not triggered. The tester creates the single admin via
+#   the interactive bootstrap CLI.
+# - API routing: the SPA is built with VITE_API_BASE=/barnamehsaz/api/v1; the
+#   Vite preview proxy intercepts /barnamehsaz/api, strips the SPA mount prefix
+#   (/barnamehsaz) and forwards the remainder to the BARE backend origin
+#   (VITE_API_TARGET=http://backend:8000). No path prefix is repeated in the target.
 
 networks:
   barnet_network:
@@ -27,7 +35,8 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: barnamehsaz
-      POSTGRES_PASSWORD: test_pw_placeholder
+      # REQUIRED from local .env (no default) -> compose ERRORS if absent
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required (set it in the gitignored root .env)}
       POSTGRES_DB: barnamehsaz_novin_test
     volumes:
       - postgres_test_data:/var/lib/postgresql/data
@@ -47,23 +56,23 @@ services:
     restart: unless-stopped
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000
     environment:
-      # 'ci' is intentionally NOT in (development,test) so the demo-account
-      # seed at startup is skipped -> the DB stays FRESH & EMPTY, and it is
-      # not in (production,prod) so the fail-closed production check is not
-      # triggered. The tester creates the single admin via bootstrap_admin.py.
+      # 'ci' -> no demo seed, no production fail-closed check.
       APP_ENV: ci
       DB_HOST: postgres
       DB_PORT: 5432
       DB_NAME: barnamehsaz_novin_test
       DB_USER: barnamehsaz
-      DB_PASSWORD: test_pw_placeholder
+      # Same secret as the DB superuser password; REQUIRED from local .env.
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
       API_PREFIX: /api/v1
-      SECRET_KEY: test_secret_key_placeholder
+      # REQUIRED from local .env (no default) -> compose ERRORS if absent
+      SECRET_KEY: ${SECRET_KEY:?SECRET_KEY is required (set it in the gitignored root .env)}
     depends_on:
       - postgres
     networks:
       - barnet_network
     healthcheck:
+      # liveness only (does not check DB connectivity)
       test: ["CMD", "curl", "-sf", "http://127.0.0.1:8000/api/v1/health"]
       interval: 10s
       timeout: 5s
@@ -79,13 +88,13 @@ services:
     environment:
       # baked into the SPA bundle at build time (Vite)
       VITE_API_BASE: /barnamehsaz/api/v1
-      # preview proxy intercepts this prefix and strips it (pathRewrite), then
-      # forwards the remainder to VITE_API_TARGET -> mirrors the Apache rule
-      #   ProxyPass /barnamehsaz/api/v1/  http://.../api/v1/
-      VITE_API_PREFIX: /barnamehsaz/api/v1
-      VITE_API_TARGET: http://backend:8000/api/v1
+      # BARE backend origin for the preview proxy (do NOT append /api/v1);
+      # the request already carries /api/v1 after the SPA mount prefix is
+      # stripped by pathRewrite in frontend/vite.proxy.ts.
+      VITE_API_TARGET: http://backend:8000
       CHOKIDAR_USEPOLLING: "true"
     ports:
+      # The ONLY host-mapped port. The backend has NO host port by design.
       - "4173:4173"
     depends_on:
       - backend

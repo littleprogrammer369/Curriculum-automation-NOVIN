@@ -1,6 +1,6 @@
 # راهنمای استقرار و تست — Ubuntu 26.04 LTS + Docker Compose (VM تست)
 
-**نسخه:** 1.0.0
+**نسخه:** 1.0.1 (hotfix 10.2)
 **وضعیت محصول:** «کاندیدای آمادهٔ تست» (test-ready) — **نه** تأییدشده برای production.
 **منبع:** فقط بر پایهٔ سورس واقعی همین مخزن (backend FastAPI + frontend Vite + PostgreSQL 16). چیزِ حدسی نیست.
 
@@ -12,10 +12,12 @@
 
 | لایه | واقعیتِ سورس |
 |---|---|
-| Backend | FastAPI/uvicorn؛ پیشوند API = `/api/v1` (`api_prefix` در `app/core/config.py`)؛ health = `GET /api/v1/health` (فقط liveness) |
-| Frontend | React + Vite؛ `base:'/barnamehsaz/'`؛ `VITE_API_BASE=/barnamehsaz/api/v1` در build **bake** می‌شود؛ reverse-proxy `/barnamehsaz/api/v1/` → backend `/api/v1/` |
-| DB | PostgreSQL 16؛ `barnamehsaz_novin_test`؛ **تازه و خالی** (no seed) |
-| Routing | Apache/ProxyPass معادل: `/barnamehsaz/api/v1/ → http://<backend>:8000/api/v1/` (در Compose توسط Vite preview پیاده) |
+| Backend | FastAPI/uvicorn؛ پیشوند API = `/api/v1`؛ health = `GET /api/v1/health` (**liveness-only**، DB را نمی‌چکد) |
+| Frontend | React + Vite؛ `base:'/barnamehsaz/'`؛ `VITE_API_BASE=/barnamehsaz/api/v1` در build **bake** می‌شود؛ proxy پیشوند SPA را strip می‌کند و بقیه را به backend می‌رساند |
+| DB | PostgreSQL 16؛ `barnamehsaz_novin_test`؛ **تازه و خالی** (no seed)؛ volume نام‌دار `postgres_test_data`؛ **فقط داخلیِ شبکهٔ Compose** |
+| Routing | `vite.proxy.ts` → `/barnamehsaz/api/...` با strip کردن `/barnamehsaz` → `http://backend:8000/api/v1/...` |
+
+> **مهم:** `backend` هیچ پورت host ندارد؛ `4173` (vite preview) تنها پورتِ قابل‌دسترسی از host است. به API از طریق proxy (پورت 4173) وصل می‌شوید، نه 8000.
 
 `docker-compose.test.yml` این توپولوژی را می‌سازد: `postgres` (خالی) + `backend` (uvicorn, `APP_ENV=ci` که seed را خاموش می‌کند) + `frontend` (vite preview با proxy).
 
@@ -25,20 +27,17 @@
 
 - Ubuntu 26.04 LTS (VM خالی)
 - Docker Engine + Docker Compose (نصب رسمی از `docs.docker.com`)
-- Python 3.12+ / Node.js 22 یا 24 (فقط برای build خارج از کانتینر لازم نیست؛ Dockerfileها همه را install می‌کنند)
 
 نصب رسمی Docker:
 ```bash
-# منابع رسمی Docker؛ این دستورات فقط مستندند — اجرا توسط تستر
-# install docker engine + compose plugin (از docs.docker.com/engine/get-started/install)
+# install docker engine + compose plugin (از docs.docker.com/engine/get-started/install) — فقط مستند؛ اجرا توسط تستر
 ```
 
-Firewall (فقط پورت‌های لازم را باز کن؛ DB **فقط داخلی** شبکهٔ Compose بماند):
+Firewall (فقط پورت‌های لازم را باز کن؛ DB به host expose نمی‌شود):
 ```bash
-sudo ufw allow 22/tcp        # ssh
-sudo ufw allow 8000/tcp      # backend health/API (برای smoke test محلی)
-sudo ufw allow 4173/tcp      # frontend (vite preview)
-# پورت 5432 (DB) به host expose نمی‌شود؛ فقط درون شبکهٔ docker قابل دسترس است.
+sudo ufw allow 22/tcp    # ssh
+sudo ufw allow 4173/tcp  # frontend (vite preview)؛ تنها پورتِ قابل‌دسترسی API + UI
+# p5432 (DB) و p8000 (backend) به host expose نمی‌شوند؛ فقط درون شبکهٔ docker قابل دسترس‌اند.
 ```
 
 ---
@@ -47,101 +46,119 @@ sudo ufw allow 4173/tcp      # frontend (vite preview)
 ```bash
 git clone git@github.com:littleprogrammer369/Curriculum-automation-NOVIN.git
 cd Curriculum-automation-NOVIN
-# نسخهٔ مرجع این فاز: <HEAD> (به‌روز رسانی‌شده از origin/main)
+# نسخهٔ مرجع این فاز: <HEAD> (به‌روز‌رسانی‌شده از origin/main)
 ```
 
 ---
 
 ## ۴) secret (بدون commit، بدون log)
 
-مقادیر `.env` محرمانه‌اند و **نیستند** در Git. در Compose، مقادیر به‌صورت placeholder گذاشته‌شده‌اند (`test_pw_placeholder`, `test_secret_key_placeholder`). تستر **باید** پیش از اجرای stack مقادیر واقعیِ **موقت-تست** تعریف کند (نه secret واقعی production):
+مقادیر محرمانه **در Git نیستند**. Compose دو متغیرِ **الزامی** را از یک فایل محلیِ gitignored در ریشهٔ repo می‌خواند؛ اگر نبودند، **Compose fail می‌شود**:
+
 ```bash
-# تولید 64-hex برای SECRET_KEY (موقت تست):
-openssl rand -hex 32
-# تولید گذرواژهٔ موقت برای DB:
-openssl rand -hex 12
-# مقادیر را در فایل محلی (خارج از Git) نگه دارید و در مقادیر `environment:` سرویس‌ها جایگزین کنید.
-# هیچ‌گاه مقادیر را در log یا commit قرار ندهید.
+# ۱) تولید مقادیر موقتِ تست (نه secretِ production واقعی)
+openssl rand -hex 12   # -> POSTGRES_PASSWORD
+openssl rand -hex 32   # -> SECRET_KEY
+
+# ۲) ساخت فایل .env در ریشهٔ repo (gitignored؛ هرگز commit نمی‌شود)
+cat > .env <<'EOF'
+POSTGRES_PASSWORD=<مقدار تولیدشده>
+SECRET_KEY=<مقدار تولیدشده>
+EOF
+# قالبِ آماده: .env.test.example (مقادیر خالی)
 ```
 
-> این placeholderها **نه** default seed و **نه** secret واقعی production هستند.
+> Compose در نبودِ این دو متغیر **اجرا نمی‌شود**؛ هیچ default/placeholderِ ثابت در `docker-compose.test.yml` نیست. **مقادیر تولیدشده را در log یا commit نگذارید.**
 
 ---
 
 ## ۵) Dیتابیس تازه و خالی + migration + bootstrap admin (دستور، برای تستر — خودِ ما اجرا نکردیم)
 
 ```bash
+# ۵.۰) اطمینان از وجود .env در ریشه (POSTGRES_PASSWORD + SECRET_KEY)
+
 # ۵.۱) فقط postgres را بالا بیاور (volume تازه، خالی)
-docker compose -f docker-compose.test.yml up -d postgres
+docker compose --env-file .env -f docker-compose.test.yml up -d postgres
 
 # ۵.۲) migration روی DB خالی (ساختن جدول‌ها؛ هیچ داده‌ای اضافه نمی‌کند)
-docker compose -f docker-compose.test.yml run --rm --entrypoint "" backend \
+docker compose --env-file .env -f docker-compose.test.yml run --rm --entrypoint "" backend \
     python -m alembic upgrade head
 
 # ۵.۳) ساخت حساب admin با CLI تعاملیِ امن (پاسورد مخفی، بدون default)
-docker compose -f docker-compose.test.yml run -T --rm --entrypoint "" backend \
+docker compose --env-file .env -f docker-compose.test.yml run -T --rm --entrypoint "" backend \
     python scripts/bootstrap_admin.py
+#   → APP_ENV باید ci باشد (دستور در container، APP_ENV=ci را می‌گیرد؛ در غیر این صورت CLI متوقف می‌شود).
 #   → email/نام/organization را می‌پرسد، سپس password را با getpass (مخفی) می‌گیرد.
-#   → یک Organization + User + Membership(role=admin) می‌سازد و commit می‌کند.
-#   → هیچ default password ندارد و secret را log نمی‌کند.
+#   → Organization + User + Membership(role=admin) می‌سازد و commit می‌کند؛ secret را log نمی‌کند.
 
 # ۵.۴) حالا stack کامل
-docker compose -f docker-compose.test.yml up -d
+docker compose --env-file .env -f docker-compose.test.yml up -d
 ```
 
 > همهٔ دستورات بالا **مستندند** و **خودِ ما اجرا نکرده‌ایم**؛ اجرا روی VM توسط تستر است.
 
 ---
 
-## ۶) health check
+## ۶) health check (liveness-only؛ **not** DB readiness)
+
 ```bash
-curl -s http://localhost:8000/api/v1/health   # -> {"status":"ok"}
-curl -s http://localhost:4173/barnamehsaz/    # -> HTML SPA
+# API از طریق proxy (backend پورت host ندارد؛ تنها مسیرِ واقعی p4173 است)
+curl -s http://localhost:4173/barnamehsaz/api/v1/health   # -> {"status":"ok"} (liveness فقط)
+curl -s http://localhost:4173/barnamehsaz/                  # -> HTML SPA
+
+# health **اتصال DB را نمی‌سنجد**؛ برای readiness DB باید migration اجرا شده باشد (بخش ۵.۲).
 ```
 
 ---
 
-## ۷) smoke test / سناریوهای تست
+## ۷) volume و persistence (مهم)
 
-> نتیجهٔ مورد انتظار زیرها **طراحی‌شده** است؛ تا زمانی که روی VM واقعی اجرا نشود، **تأییدنشده (unverified end-to-end)** گزارش می‌شود.
+- volume نام‌دار `postgres_test_data` **پس از `docker compose down` خالی نمی‌شود**؛ داده‌ها باقی می‌مانند.
+- **فقط روی VM آزمایشی** و با هشدارِ **حذفِ کاملِ داده**: `docker compose -f docker-compose.test.yml down -v` (volume را حذف می‌کند؛ بعداً migration را دوباره اجرا کنید). **روی هر محیطِ غیرآزمایشی هرگز `down -v` را اجرا نکنید.**
 
-**S1 — ورود admin** (پیش‌شرط: stack بالا + bootstrap admin اجرا شده)
-- گام: `POST /barnamehsaz/api/v1/auth/login` با admin bootstrap → بستر `access_token`.
-- مورد انتظار: 200 + `access_token`؛ `must_change_password=false`.
+---
 
-**S2 — یک چرخه بساز** (admin, token)
+## ۸) smoke test / سناریوهای تست
+
+> نتیجهٔ مورد انتظار **طراحی‌شده** است؛ تا اجرای واقعی روی VM، **تأییدنشده (unverified end-to-end)** گزارش می‌شود.
+
+**S1 — ورود admin** (پیش‌شرط: stack بالا + bootstrap admin)
+- `POST http://localhost:4173/barnamehsaz/api/v1/auth/login` → 200 + `access_token`؛ `must_change_password=false`.
+
+**S2 — ساخت چرخه** (admin, token)
 - `POST /barnamehsaz/api/v1/phase2/cycles` → 201.
 
 **S3 — بایگانی چرخه** (admin)
-- `PUT/POST /barnamehsaz/api/v1/phase2/cycles/<id>/archive` → 200؛ UI با ConfirmDialog.
+- `POST /barnamehsaz/api/v1/phase2/cycles/<id>/archive` → 200؛ UI با ConfirmDialog.
 
-**S4 — preflight + solver** (admin, با دادهٔ کافی)
-- `POST /barnamehsaz/api/v1/phase2/preflight`؛ سپس `POST .../solve`؛ `can_publish` واقعی.
+**S4 — preflight + solver** (admin)
+- `POST .../preflight`؛ سپس `POST .../solve`؛ `can_publish` واقعی.
 
-**S5 — نقش unit_manager** (یک user با role unit_manager از طریق register admin)
+**S5 — نقش unit_manager** (یک user با role unit_manager)
 - `GET /phase2/...` فقط دادهٔ unit خودش؛ archive/ویرایشِ admin-only غیرفعال.
 
 > تا اجرای واقعی روی VM، S1–S5 **موفقِ تأییدنشده**‌اند.
 
 ---
 
-## ۸) عیب‌یابی
+## ۹) عیب‌یابی
 
 | علامت | علت / اقدام |
 |---|---|
-| `backend` unhealthy | `docker logs barnamehsaz-backend`؛ آیا migration اجرا شده؟ آیا `DB_HOST=postgres` درست است؟ |
+| Compose با خطای «required variable ... missing a value» fail می‌شود | `.env` (ریشه) را با `POSTGRES_PASSWORD` و `SECRET_KEY` بسازید؛ `--env-file .env` را بفرستید. |
+| `backend` unhealthy | `docker compose ... logs backend`؛ آیا migration اجرا شده؟ `DB_HOST=postgres`؟ |
 | `401` در login | آیا bootstrap admin اجرا شده؟ گذرواژهٔ انتخابی؟ |
-| `500` در SPA API call | آیا `VITE_API_TARGET=http://backend:8000/api/v1` و prefix `/barnamehsaz/api/v1` ست شده؟ |
-| DB خالی نیست/seed شده | اطمینان کن `APP_ENV=ci` است (نه development/test که seed می‌زند). |
+| `500`/`404` در SPA API call | `VITE_API_TARGET` باید **bare** `http://backend:8000` باشد (بدون `/api/v1`)؛ proxy پیشوند را strip می‌کند. |
+| DB خالی نیست/seed شده | `APP_ENV=ci` باشد (نه development/test که seed می‌زند). |
 
 ---
 
-## ۹) PWA (محدودیتِ صریح)
+## ۱۰) PWA (محدودیتِ صریح)
 
-- در این نسخه `manifest` / `service worker` / `icon` **وجود ندارد** → **آمادهٔ نصب (installable) نیست**.
-- هیچ دادهٔ خصوصی/API **cache** نمی‌شود (چون service worker اصلاً نداریم).
+- در این نسخه `manifest` / `service worker` / `icon` **وجود ندارد** → **آمادهٔ نصب نیست**.
+- هیچ دادهٔ خصوصی/API **cache** نمی‌شود (service worker اصلاً نداریم).
 - این مورد **باقی‌مانده** است؛ برای installable شدن باید manifest/SW/icon اضافه و HTTPS تأیید شود.
 
 ---
 
-*پایان راهنمای تست Ubuntu 26.04 + Docker Compose.*
+*پایان راهنمای تست Ubuntu 26.04 + Docker Compose (hotfix 10.2).*

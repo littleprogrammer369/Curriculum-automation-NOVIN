@@ -120,3 +120,48 @@ def test_main_success_commits_and_uses_getpass():
          mock.patch.object(ba, "SessionLocal", return_value=db):
         assert ba.main() == 0
     assert db.committed is True
+
+
+# ---- Phase 10.2 hotfix: strict APP_ENV guard + no-secret-in-log --------------
+
+def test_require_allowed_env_accepts_ci():
+    # 'ci' is the only explicitly-allowed test env for this CLI; must not raise.
+    ba.require_allowed_env("ci")
+
+
+@pytest.mark.parametrize("bad_env", ["", None, "production", "prod", "development", "test"])
+def test_require_allowed_env_rejects_empty_or_unknown(bad_env):
+    # Empty/undefined or any non-allowed value must stop the CLI (SystemExit).
+    with pytest.raises(SystemExit):
+        ba.require_allowed_env(bad_env)
+
+
+def test_password_is_never_printed_on_success():
+    """Run main() to a successful commit and prove the password never reaches stdout."""
+    import contextlib
+    import io
+
+    db = FakeDB(existing_org=None, existing_user=None)
+    password = "S3cretPasswordUsedInTest"
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        with mock.patch.object(ba.getpass, "getpass", side_effect=[password, password]), \
+             mock.patch.object(ba, "input", side_effect=["a@x", "Admin", "Org", "org"]), \
+             mock.patch.object(ba, "SessionLocal", return_value=db):
+            rc = ba.main()
+    out = buf.getvalue()
+    assert rc == 0
+    assert db.committed is True
+    # The password (a secret) must not appear anywhere in the printed output.
+    assert password not in out
+    # And confirm the user was stored with a hash, not the plaintext.
+    user = next(o for o in db.added if isinstance(o, User))
+    assert user.password_hash != password
+
+
+def test_cli_has_no_default_password_constant():
+    # Re-confirm no default password string is shipped by the module.
+    for attr in dir(ba):
+        val = getattr(ba, attr)
+        if attr.startswith("DEFAULT_") and isinstance(val, str):
+            assert attr not in ("DEFAULT_PASSWORD", "DEFAULT_PASS", "SEED_PASSWORD")
