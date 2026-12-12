@@ -55,7 +55,8 @@ barnamehsaz_novin_handoff/
 │   ├── DATA_MODEL_AND_WORKFLOWS_FA.md
 │   ├── CURRENT_STATUS_AND_OPEN_ISSUES_FA.md
 │   ├── TESTING_AND_ACCEPTANCE_FA.md
-│   ├── DEPLOY_UBUNTU24_APACHE_POSTGRES_FA.md
+│   ├── DEPLOY_UBUNTU24_APACHE_POSTGRES_FA.md   # legacy (Apache/systemd؛ فقط ارجاع)
+│   ├── DEPLOY_UBUNTU26_FA.md                   # استقرار/تست Ubuntu 26 + Docker Compose (VM)
 │   ├── ROADMAP_FA.md
 │   ├── CLEANUP_MANIFEST.md    # فهرست پاک‌سازی
 │   ├── SYSTEM_REFERENCE_FA.md # مرجع فنی (موجود)
@@ -73,8 +74,9 @@ barnamehsaz_novin_handoff/
 3. **DATA_MODEL_AND_WORKFLOWS_FA.md** — مدل داده و گردش کار
 4. **CURRENT_STATUS_AND_OPEN_ISSUES_FA.md** — وضعیت فعلی
 5. **TESTING_AND_ACCEPTANCE_FA.md** — تست و پذیرش
-6. **DEPLOY_UBUNTU24_APACHE_POSTGRES_FA.md** — استقرار روی سرور
-7. **ROADMAP_FA.md** — مراحل بعدی
+6. **DEPLOY_UBUNTU24_APACHE_POSTGRES_FA.md** — legacy (Apache/systemd؛ فقط ارجاع)
+7. **DEPLOY_UBUNTU26_FA.md** — استقرار و تست Ubuntu 26.04 + Docker Compose (VM تست)
+8. **ROADMAP_FA.md** — مراحل بعدی
 
 ---
 

@@ -5,6 +5,7 @@ import { AppShell } from "../layouts/AppShell";
 import { Cycles } from "../lib/client";
 import { useQuery } from "../lib/useQuery";
 import { Card, Loading, ErrorState, EmptyState, StatusBadge, JalaliDate, InputField, SelectInput, STATUS_BADGE_LABELS } from "../components/ui";
+import { ConfirmDialog } from "../components/ConfirmDialog";
 import { useAuth } from "../lib/auth";
 import type { PlanningCycleStatus, PlanningCycle } from "../lib/types";
 
@@ -19,6 +20,7 @@ export function PlanningCycles() {
   const [err, setErr] = useState<string | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [confirmCycle, setConfirmCycle] = useState<PlanningCycle | null>(null);
 
   async function onCreate(e: FormEvent) {
     e.preventDefault();
@@ -35,7 +37,6 @@ export function PlanningCycles() {
   }
 
   async function onDelete(cycle: PlanningCycle) {
-    if (!window.confirm(`آیا از archivewing «${cycle.name}» اطمینان دارید؟`)) return;
     setDeletingId(cycle.id);
     try {
       await Cycles.delete(cycle.id);
@@ -43,7 +44,10 @@ export function PlanningCycles() {
       q.reload();
     } catch (e) {
       setErr(e instanceof Error ? e.message : "بایگانی ناموفق بود.");
-    } finally { setDeletingId(null); }
+    } finally {
+      setDeletingId(null);
+      setConfirmCycle(null);
+    }
   }
 
   return (
@@ -74,7 +78,7 @@ export function PlanningCycles() {
                             <button
                               className="btn btn--ghost btn--sm"
                               disabled={deletingId === c.id}
-                              onClick={() => onDelete(c)}
+                              onClick={() => setConfirmCycle(c)}
                             >
                               {deletingId === c.id ? "در حال بایگانی…" : "بایگانی"}
                             </button>
@@ -111,6 +115,22 @@ export function PlanningCycles() {
           </Card>
         )}
       </div>
+
+      <ConfirmDialog
+        open={confirmCycle !== null}
+        title="بایگانی چرخه"
+        tone="danger"
+        confirmLabel="بله، بایگانی شود"
+        cancelLabel="انصراف"
+        confirmDisabled={deletingId !== null}
+        message={
+          confirmCycle
+            ? <>با بایگانی، چرخهٔ «{confirmCycle.name}» دیگر برای انتخاب در دستگاه‌ها در دسترس نخواهد بود و این کار قابل بازگشت نیست.</>
+            : null
+        }
+        onConfirm={() => confirmCycle && onDelete(confirmCycle)}
+        onCancel={() => setConfirmCycle(null)}
+      />
     </AppShell>
   );
 }

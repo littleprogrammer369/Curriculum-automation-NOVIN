@@ -34,6 +34,7 @@ export function Icon({ name, size = 18 }: { name: string; size?: number }) {
     solve: <path d="M4 12h7m4 0h5M15 9l3 3-3 3" />,
     runs: <path d="M4 6h16v4H4zM4 14h16v4H4z" />,
     audit: <path d="M5 5h10v14H5zM13 9h6v6h-6" />,
+    logout: <path d="M10 4H5v16h5M14 8l4 4-4 4M11 12h9" />,
   };
   return (
     <svg

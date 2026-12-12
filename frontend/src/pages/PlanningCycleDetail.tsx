@@ -39,7 +39,7 @@ export function PlanningCycleDetail() {
             <span>آغاز: <JalaliDate value={cycle.start_date} /></span>
           </p>
         </div>
-        <Link to={`/cycles/${id}/solve`} className="btn btn--teal">حل / پیش‌پرواز</Link>
+        <Link to={`/solve?cycle=${id}`} className="btn btn--teal">حل / پیش‌پرواز</Link>
       </div>
 
       <div className="row row-wrap mt-2" role="tablist">

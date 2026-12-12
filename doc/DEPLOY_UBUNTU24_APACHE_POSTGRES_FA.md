@@ -2,6 +2,8 @@
 
 **نسخه:** 1.1.0
 
+> **وضعیت: راهنمای legacy (Ubuntu 24.04 + Apache/systemd).** روشِ فعلیِ تست بر پایهٔ Docker Compose است: **`doc/DEPLOY_UBUNTU26_FA.md` + `docker-compose.test.yml`**. این راهنمای legacy فقط برای ارجاع باقی می‌ماند. **PWA (manifest/service worker/icon) هنوز پیاده‌سازی نشده است** (جزئیات در راهنمای 26).
+
 ---
 
 ## ۱) نیازمندی‌ها

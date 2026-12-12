@@ -9,7 +9,7 @@ import { AppShell } from "../layouts/AppShell";
 import { Offerings, Resources } from "../lib/client";
 import { useQuery, detailMessage } from "../lib/useQuery";
 import { api, ApiError } from "../lib/api";
-import { Card, Loading, ErrorState, Alert } from "../components/ui";
+import { Card, Loading, ErrorState, Alert, SelectInput } from "../components/ui";
 
 export function OfferingResourceSelection() {
   const { offeringId, unitId } = useParams();
@@ -61,25 +61,24 @@ export function OfferingResourceSelection() {
         <Card title="انتخاب کلاس و استاد">
           {error && <Alert kind="error">{error}</Alert>}
           
-          <div className="form-group">
-            <label>کلاس</label>
-            <select value={selectedRoom ?? ""} onChange={(e) => setSelectedRoom(e.target.value ? Number(e.target.value) : null)}>
-              <option value="">— بدون انتخاب —</option>
-              {(roomsQ.data ?? []).map(r => (
-                <option key={r.id} value={r.id}>{r.name} ({r.capacity})</option>
-              ))}
-            </select>
-          </div>
-
-          <div className="form-group">
-            <label>استاد</label>
-            <select value={selectedInstructor ?? ""} onChange={(e) => setSelectedInstructor(e.target.value ? Number(e.target.value) : null)}>
-              <option value="">— بدون انتخاب —</option>
-              {(instructorsQ.data ?? []).map(i => (
-                <option key={i.id} value={i.id}>{i.name}</option>
-              ))}
-            </select>
-          </div>
+          <SelectInput
+            label="کلاس"
+            value={selectedRoom ?? ""}
+            onChange={(e) => setSelectedRoom(e.target.value ? Number(e.target.value) : null)}
+            options={[
+              { value: "", label: "— بدون انتخاب —" },
+              ...(roomsQ.data ?? []).map((r) => ({ value: r.id, label: `${r.name} (${r.capacity})` })),
+            ]}
+          />
+          <SelectInput
+            label="استاد"
+            value={selectedInstructor ?? ""}
+            onChange={(e) => setSelectedInstructor(e.target.value ? Number(e.target.value) : null)}
+            options={[
+              { value: "", label: "— بدون انتخاب —" },
+              ...(instructorsQ.data ?? []).map((i) => ({ value: i.id, label: i.name })),
+            ]}
+          />
 
           <div className="row row-end mt-2" style={{ gap: 8 }}>
             <button className="btn btn--ghost" onClick={() => navigate(`/offerings/${offId}`)}>انصراف</button>

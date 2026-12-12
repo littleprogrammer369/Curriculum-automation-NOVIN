@@ -60,7 +60,8 @@ export function AppShell({ title, children }: { title?: string; children: ReactN
   const active = (to: string) =>
     loc.pathname === to || loc.pathname.startsWith(to + "/");
 
-  const initials = (auth.user?.full_name ?? "").slice(0, 1).toUpperCase() || "؟";
+  const fullName = (auth.user?.full_name ?? "").replace(/[\u200c\u200d\u00ad]/g, "");
+  const initials = fullName.trim().charAt(0).toUpperCase() || "؟";
 
   return (
     <div className="shell">
@@ -102,7 +103,7 @@ export function AppShell({ title, children }: { title?: string; children: ReactN
           }}
           style={{ justifyContent: "flex-start" }}
         >
-          <Icon name="home" size={18} />
+          <Icon name="logout" size={18} />
           خروج از حساب
         </button>
       </aside>

@@ -2,8 +2,8 @@
  * Solver: trigger a global solve for a cycle. Gated by preflight.
  * 03: «حل: اجرای Solver و نمایش وضعیت solver_status به‌صورت خوانا».
  */
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { AppShell } from "../layouts/AppShell";
 import { Solver, Cycles } from "../lib/client";
 import { useQuery } from "../lib/useQuery";
@@ -15,7 +15,14 @@ import type { SolveResult } from "../lib/types";
 
 export function SolverPage() {
   const cyclesQ = useQuery(() => Cycles.list(), []);
+  const [searchParams] = useSearchParams();
   const [cycleId, setCycleId] = useState<number>(0);
+
+  // Preselect the cycle the user arrived from (?cycle=<id>), safe for bad ids.
+  useEffect(() => {
+    const p = Number(searchParams.get("cycle"));
+    if (Number.isInteger(p) && p > 0) setCycleId(p);
+  }, [searchParams]);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<SolveResult | null>(null);
   const [err, setErr] = useState<string | null>(null);

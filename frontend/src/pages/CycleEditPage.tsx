@@ -2,13 +2,14 @@
  * Cycle edit and archive page.
  * Admin-only: edit cycle details, archive cycle.
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { AppShell } from "../layouts/AppShell";
 import { Cycles } from "../lib/client";
 import { useQuery, detailMessage } from "../lib/useQuery";
 import { api, ApiError } from "../lib/api";
-import { Card, Loading, ErrorState, Alert } from "../components/ui";
+import { Card, Loading, ErrorState, Alert, InputField } from "../components/ui";
+import { ConfirmDialog } from "../components/ConfirmDialog";
 
 export function CycleEditPage() {
   const { cycleId } = useParams();
@@ -23,13 +24,16 @@ export function CycleEditPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+  const [confirmArchive, setConfirmArchive] = useState(false);
 
-  // Initialize form when cycle loads
-  if (cycleQ.data && !name) {
-    setName(cycleQ.data.name);
-    setTerm(cycleQ.data.term || "");
-    setStartDate(cycleQ.data.start_date?.split("T")[0] || "");
-  }
+  // Initialize the form when the cycle loads — safe effect (no render-phase setState).
+  useEffect(() => {
+    if (cycleQ.data) {
+      setName(cycleQ.data.name);
+      setTerm(cycleQ.data.term || "");
+      setStartDate(cycleQ.data.start_date?.split("T")[0] || "");
+    }
+  }, [cycleQ.data]);
 
   if (cycleQ.loading) {
     return <AppShell title="ویرایش چرخه"><Loading /></AppShell>;
@@ -64,10 +68,7 @@ export function CycleEditPage() {
   };
 
   const handleArchive = async () => {
-    if (!confirm("آیا مطمئن هستید که می‌خواهید این چرخه را بایگانی کنید؟")) {
-      return;
-    }
-
+    setConfirmArchive(false);
     setLoading(true);
     setError(null);
 
@@ -89,34 +90,26 @@ export function CycleEditPage() {
         {success && <Alert kind="ok">چرخه با موفقیت بروزرسانی شد.</Alert>}
 
         <Card title="جزئیات چرخه">
-          <div className="form-group">
-            <label>نام چرخه</label>
-            <input
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="نام چرخه"
-            />
-          </div>
-
-          <div className="form-group">
-            <label>ترم</label>
-            <input
-              type="text"
-              value={term}
-              onChange={(e) => setTerm(e.target.value)}
-              placeholder="مثال: 1403-بهار"
-            />
-          </div>
-
-          <div className="form-group">
-            <label>تاریخ آغاز</label>
-            <input
-              type="date"
-              value={startDate}
-              onChange={(e) => setStartDate(e.target.value)}
-            />
-          </div>
+          <InputField
+            label="نام چرخه"
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="نام چرخه"
+          />
+          <InputField
+            label="ترم"
+            type="text"
+            value={term}
+            onChange={(e) => setTerm(e.target.value)}
+            placeholder="مثال: ۱۴۰۳-بهار"
+          />
+          <InputField
+            label="تاریخ آغاز"
+            type="date"
+            value={startDate}
+            onChange={(e) => setStartDate(e.target.value)}
+          />
 
           <div className="row row-end mt-2" style={{ gap: 8 }}>
             <button
@@ -140,14 +133,27 @@ export function CycleEditPage() {
           <p className="small muted">بایگانی این چرخه را انجام دهید تا دیگر برای انتخاب در دستگاه‌ها در دسترس نباشد.</p>
           <div className="mt-2">
             <button
-              className="btn btn--bad"
-              onClick={handleArchive}
+              className="btn btn--danger"
+              onClick={() => setConfirmArchive(true)}
               disabled={loading}
             >
               {loading ? "درحال پردازش..." : "بایگانی چرخه"}
             </button>
           </div>
         </Card>
+
+        <ConfirmDialog
+          open={confirmArchive}
+          title="بایگانی چرخه"
+          tone="danger"
+          confirmLabel="بله، بایگانی شود"
+          cancelLabel="انصراف"
+          message={
+            <>با بایگانی، چرخهٔ «{name || "نامشخص"}» دیگر برای انتخاب در دستگاه‌ها در دسترس نخواهد بود و این کار قابل بازگشت نیست.</>
+          }
+          onConfirm={handleArchive}
+          onCancel={() => setConfirmArchive(false)}
+        />
       </div>
     </AppShell>
   );
